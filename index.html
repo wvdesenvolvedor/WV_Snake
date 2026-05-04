@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#050814" />
+<title>WV Snake Torneio</title>
+<style>
+  :root{
+    --bg:#050814;--panel:#10182d;--panel2:#151f39;--text:#f7fbff;--muted:#9fb0d1;
+    --blue:#2f8cff;--cyan:#22d3ee;--green:#38ef7d;--red:#ff3b61;--yellow:#ffd166;
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);touch-action:none;overscroll-behavior:none}
+  body{background:
+    radial-gradient(circle at 20% 15%,rgba(47,140,255,.22),transparent 28%),
+    radial-gradient(circle at 85% 20%,rgba(34,211,238,.16),transparent 26%),
+    radial-gradient(circle at 50% 90%,rgba(56,239,125,.12),transparent 35%),#050814}
+  canvas{display:block;width:100vw;height:100dvh;background:transparent}
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+  .topbar{position:absolute;left:clamp(8px,2vw,14px);right:clamp(8px,2vw,14px);top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+  .brand,.scorebox,.miniPanel,.leader,.wallet{pointer-events:auto;background:linear-gradient(180deg,rgba(16,24,45,.82),rgba(10,15,29,.78));border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow);backdrop-filter:blur(14px);border-radius:18px}
+  .brand{padding:10px 13px;min-width:158px}.brand b{display:block;font-size:15px;letter-spacing:.5px}.brand span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .scorebox{padding:10px 13px;text-align:right;min-width:124px}.scorebox .big{font-size:22px;font-weight:900;line-height:1}.scorebox small{display:block;color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap}
+  .wallet{position:absolute;right:14px;top:74px;padding:9px 12px;font-size:13px;font-weight:900;color:#ffe89a;text-align:right}.wallet small{display:block;color:var(--muted);font-weight:600;font-size:10px}
+  .leader{position:absolute;right:14px;top:126px;width:220px;padding:12px;background:linear-gradient(180deg,rgba(16,24,45,.78),rgba(10,15,29,.68))}.leader h3{margin:0 0 8px;font-size:13px;color:#dce8ff}.leader ol{margin:0;padding-left:20px}.leader li{font-size:12px;color:#c6d4ef;margin:5px 0}.leader .me{color:var(--green);font-weight:800}
+  .controls{position:absolute;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));right:14px;display:flex;justify-content:flex-end;align-items:flex-end;pointer-events:none}
+  .spectatorExit{background:linear-gradient(145deg,#ff3b61,#991b1b)!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important;box-shadow:0 16px 42px rgba(255,59,97,.22)!important}
+  .controls.ctrl-left,.controls.ctrl-right,.controls.ctrl-center,.controls.ctrl-top-left,.controls.ctrl-top-right{justify-content:flex-end}
+  .joy,.knob{display:none!important}
+  .buttons{display:flex;gap:10px;pointer-events:auto}.gameOnlyPause{min-width:58px;height:52px;display:grid;place-items:center;font-size:20px}.btn{border:0;border-radius:16px;background:linear-gradient(145deg,#1d2a4d,#10182d);border:1px solid rgba(255,255,255,.12);color:var(--text);font-weight:800;padding:13px 15px;box-shadow:var(--shadow);cursor:pointer}.btn:active{transform:scale(.96)}
+  .boost{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2,#0000),linear-gradient(145deg,#ff7b00,#ff315f);font-size:13px;display:flex;align-items:center;justify-content:center;flex-direction:column}.boost b{font-size:22px}.boost.off{filter:grayscale(.7);opacity:.55}
+  .center{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:linear-gradient(180deg,rgba(5,8,20,.62),rgba(5,8,20,.92));padding:18px;overflow:auto}.card{width:min(620px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(180deg,rgba(18,29,55,.97),rgba(8,13,26,.97));border:1px solid rgba(255,255,255,.13);border-radius:28px;box-shadow:var(--shadow);padding:22px;text-align:center}.card h1{font-size:clamp(26px,5vw,36px);margin:0 0 8px;letter-spacing:.3px}.card p{color:#c9d7ef;margin:7px 0 14px;line-height:1.45}.primary{background:linear-gradient(145deg,var(--green),#16a34a);color:#06100a;border:0;font-size:17px;padding:15px 22px;border-radius:18px;font-weight:900;box-shadow:0 20px 50px rgba(56,239,125,.22);cursor:pointer}.secondary{background:linear-gradient(145deg,#243456,#121b32);color:#eff6ff;border:1px solid rgba(255,255,255,.12);font-size:15px;padding:13px 18px;border-radius:16px;font-weight:900;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+  .skinGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;text-align:left}.skin{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:10px;cursor:pointer;position:relative;min-height:112px}.skin.selected{outline:2px solid var(--green)}.skin.locked{opacity:.82}.skinCanvas{width:100%;height:42px;border-radius:14px;background:#050814;display:block;margin-bottom:8px}.skin b{font-size:13px}.skin small{display:block;color:#aebfe0;margin-top:3px;font-size:11px}.price{position:absolute;right:8px;top:8px;background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.4);color:#ffe89a;border-radius:999px;padding:4px 7px;font-weight:900;font-size:11px}.hide{display:none!important}.note{font-size:12px;color:#95a6c9;margin-top:14px}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.nameBox{margin:14px auto 8px;display:grid;gap:7px;text-align:left;max-width:360px}.nameBox label{font-size:12px;color:#b9c8e6;font-weight:800}.nameBox input,.nameBox select{width:100%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;border-radius:15px;padding:13px 14px;font-size:15px;font-weight:800;outline:none}.nameBox select option{background:#10182d;color:#fff}.nameBox input:focus,.nameBox select:focus{border-color:rgba(56,239,125,.75);box-shadow:0 0 0 3px rgba(56,239,125,.12)}.center.celebration{background:rgba(5,8,20,.16)}.center.celebration .card{border-color:rgba(255,209,102,.55);box-shadow:0 0 80px rgba(255,209,102,.24),var(--shadow)}.soundOn{border-color:rgba(56,239,125,.55)!important;color:#dfffea!important}.toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:20;background:rgba(4,10,22,.92);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:10px 16px;box-shadow:var(--shadow);font-weight:800;color:#fff;opacity:0;pointer-events:none;transition:.25s}
+.finalRankBox{margin-top:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:12px;text-align:left}.finalRankBox h3{margin:0 0 10px;font-size:14px;color:#dce8ff;text-align:center}.finalRankBox ol{margin:0;padding-left:22px;max-height:230px;overflow:auto}.finalRankBox li{font-size:13px;color:#c6d4ef;margin:6px 0}.finalRankBox li.winner{color:#ffd166;font-weight:900}.finalRankBox li.me{color:#38ef7d;font-weight:900}.helpList{text-align:left;margin:14px 0;padding-left:22px;color:#c9d7ef;line-height:1.45}.helpList li{margin:8px 0}.specialLegend{display:grid;grid-template-columns:1fr;gap:8px;text-align:left;margin:12px 0}.specialLegend div{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;color:#dce8ff;font-size:13px}
+  .deathFeed{position:absolute;left:14px;top:74px;width:min(300px,calc(100vw - 28px));display:grid;gap:8px;pointer-events:none}
+  .deathItem{background:linear-gradient(145deg,rgba(255,59,97,.88),rgba(16,24,45,.88));border:1px solid rgba(255,255,255,.16);box-shadow:var(--shadow);backdrop-filter:blur(12px);border-radius:16px;padding:9px 12px;font-size:12px;font-weight:900;color:#fff;animation:deathIn .28s ease both}
+  .deathItem small{display:block;color:#ffd9e1;font-weight:700;font-size:10px;margin-top:2px}
+  @keyframes deathIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}.toast.show{opacity:1;bottom:132px}
+  @media(max-width:760px){.leader{display:none}.brand{min-width:0}.brand span{display:none}.wallet{right:8px;top:62px}.deathFeed{left:8px;top:108px;width:min(270px,calc(100vw - 16px))}.scorebox{min-width:108px}.scorebox .big{font-size:19px}.joy{width:112px;height:112px}.knob{left:28px;top:28px}.boost{width:76px;height:76px}.skinGrid{grid-template-columns:repeat(2,1fr)}.card{padding:18px;border-radius:24px}.controls{left:10px;right:10px}.btn{padding:11px 13px}}
+  @media(max-width:380px){.skinGrid{grid-template-columns:1fr}.brand b{font-size:13px}.scorebox small{font-size:10px}.joy{width:98px;height:98px}.knob{width:48px;height:48px;left:25px;top:25px}.boost{width:68px;height:68px;font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+  <div class="topbar">
+    <div class="brand"><b>@wv.curiosidades</b></div>
+    <div class="scorebox"><div class="big" id="score">0</div><small id="info">Tamanho 12 • Rank 1</small></div>
+  </div>
+  <div class="wallet">🪙 <span id="coinsHud">0</span><small>moedas de skins</small></div>
+  <div class="leader"><h3>🏆 Ranking</h3><ol id="leader"></ol></div>
+  <div class="deathFeed" id="deathFeed"></div>
+  <div class="controls cleanTouch">
+    <div class="buttons">
+      <button class="btn spectatorExit hide" id="spectatorExitBtn" title="Voltar ao menu">MENU</button>
+      <button class="btn gameOnlyPause" id="pauseBtn" title="Pausar">⏸️</button>
+    </div>
+  </div>
+</div>
+<div class="center" id="menu">
+  <div class="card">
+    <h1>WV Snake Copa 2026</h1>
+    <p>Cresça comendo energia, junte moedas, desbloqueie skins e desvie das cobras rivais. Se sua cabeça bater no corpo de outra cobrinha, você perde.</p>
+    <div class="grid">
+      <div class="stat"><b id="bestStat">0</b><span>Recorde salvo</span></div>
+      <div class="stat"><b id="lastRecordStat">0</b><span>Último resultado</span></div>
+      <div class="stat"><b id="prevBestStat">0</b><span>Recorde anterior</span></div>
+      <div class="stat"><b id="coinsStat">0</b><span>Moedas salvas</span></div>
+    </div>
+    <div class="nameBox"><label for="playerCountrySelect">Escolha seu país</label><select id="playerCountrySelect"></select></div>
+    <div class="row"><button class="primary" id="startBtn">COMEÇAR JOGO</button><button class="secondary" id="helpBtn">COMO JOGAR?</button><button class="secondary" id="openShopBtn">LOJA DE COBRAS</button><button class="secondary" id="soundBtn">SOM: DESLIGADO</button><button class="secondary" id="resetRecordBtn">ZERAR RECORDE</button></div>
+    <p class="note">PC: mouse/setas/WASD para virar, espaço para turbo. Celular: toque ou deslize o dedo na tela para virar com alta sensibilidade. Morreu, está eliminado: não volta mais nesta partida. São 20 países em torneio: jogo normal, quartas, semifinal e final. Use o botão Como jogar? para ver as regras.</p>
+  </div>
+</div>
+<div class="center hide" id="helpPanel">
+  <div class="card">
+    <h1>Como jogar?</h1>
+    <p>O objetivo é escolher um país, sobreviver ao torneio, crescer, pontuar e chegar até a final para ser campeão da Copa do Mundo 2026.</p>
+    <ol class="helpList">
+      <li><b>Jogo normal:</b> são 20 países durante 10 minutos. Os 8 melhores passam para as quartas.</li>
+      <li><b>Quartas de final:</b> 8 países durante 8 minutos. Os 4 melhores passam para a semifinal.</li>
+      <li><b>Semifinal:</b> 4 países durante 6 minutos. Os 2 melhores passam para a final.</li>
+      <li><b>Final:</b> 2 países durante 5 minutos. Quem vencer vira campeão da Copa do Mundo 2026.</li>
+      <li><b>Controle:</b> no celular, toque ou deslize o dedo na direção desejada. No PC, use mouse, setas ou WASD.</li>
+    </ol>
+    <div class="specialLegend">
+      <div>🟨 <b>Triângulo amarelo:</b> perde metade dos pontos e metade do tamanho da cobra.</div>
+      <div>❌ <b>X vermelho:</b> volta ao início, zera os pontos e reinicia o tamanho da cobra.</div>
+      <div>⚪ <b>Bola branca grande:</b> aparece uma vez por jogo e dobra o tamanho de quem comer.</div>
+    </div>
+    <div class="row"><button class="primary" id="closeHelpBtn">ENTENDI</button></div>
+  </div>
+</div>
+<div class="center hide" id="shop">
+  <div class="card">
+    <h1>Loja de Cobrinhas</h1>
+    <p>Ganhe moedas jogando. Quanto maior sua pontuação, mais moedas entram no final da partida.</p>
+    <div class="stat"><b>🪙 <span id="shopCoins">0</span></b><span>Suas moedas</span></div>
+    <div class="skinGrid" id="skinGrid"></div>
+    <div class="row"><button class="primary" id="shopPlayBtn">JOGAR COM ESTA COBRA</button><button class="secondary" id="closeShopBtn">VOLTAR</button></div>
+  </div>
+</div>
+<div class="center hide" id="gameOver">
+  <div class="card">
+    <h1>Fim de jogo</h1>
+    <p id="deathText">Você bateu em outra cobrinha.</p>
+    <div class="grid">
+      <div class="stat"><b id="finalScore">0</b><span>Pontuação</span></div>
+      <div class="stat"><b id="earnedCoins">0</b><span>Moedas ganhas</span></div>
+    </div>
+    <div class="grid">
+      <div class="stat"><b id="finalLen">0</b><span>Tamanho</span></div>
+      <div class="stat"><b id="finalRank">0</b><span>Seu rank final</span></div>
+    </div>
+    <div class="stat"><b id="winnerName">-</b><span>Vencedor da partida</span></div>
+    <div class="finalRankBox"><h3>🏆 Placar final do torneio</h3><ol id="finalRankList"></ol></div>
+    <div class="row"><button class="primary" id="restartBtn">JOGAR NOVAMENTE</button><button class="secondary" id="backMenuBtn">MENU PRINCIPAL</button></div>
+  </div>
+</div>
+<div class="toast" id="toast">Mensagem</div>
+<script>
+(() => {
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:true});
+const $=id=>document.getElementById(id);
+const scoreEl=$('score'),infoEl=$('info'),leaderEl=$('leader'),menu=$('menu'),gameOver=$('gameOver'),shop=$('shop'),helpPanel=$('helpPanel');
+const startBtn=$('startBtn'),restartBtn=$('restartBtn'),pauseBtn=$('pauseBtn'),spectatorExitBtn=$('spectatorExitBtn'),controlPosBtn=$('controlPosBtn'),openShopBtn=$('openShopBtn'),closeShopBtn=$('closeShopBtn'),shopPlayBtn=$('shopPlayBtn'),soundBtn=$('soundBtn'),backMenuBtn=$('backMenuBtn'),resetRecordBtn=$('resetRecordBtn'),helpBtn=$('helpBtn'),closeHelpBtn=$('closeHelpBtn');
+const bestStat=$('bestStat'),lastRecordStat=$('lastRecordStat'),prevBestStat=$('prevBestStat'),finalScore=$('finalScore'),finalLen=$('finalLen'),deathText=$('deathText'),finalRank=$('finalRank'),earnedCoins=$('earnedCoins'),winnerName=$('winnerName'),finalRankList=$('finalRankList');
+const coinsHud=$('coinsHud'),coinsStat=$('coinsStat'),shopCoins=$('shopCoins'),skinGrid=$('skinGrid'),toast=$('toast'),deathFeed=$('deathFeed');
+const joy=$('joy'),knob=$('knob'),playerCountrySelect=$('playerCountrySelect'),controls=document.querySelector('.controls');
+let W=0,H=0,DPR=1,last=0,playing=false,paused=false,boosting=false,finalRankValue=1,spectating=false,playerDeathReason='',matchWinner=null;
+let stageIndex=0,eliminatedArchive=[],whiteBallSpawned=false,whiteBallConsumed=false,specialSpawnTimer=0;
+let camera={x:0,y:0,zoom:1};
+let player,snakes=[],foods=[],particles=[],screenFx=[],specialItems=[],score=0;
+let best=Number(localStorage.getItem('wv_snake_best')||0);
+let lastRecord=Number(localStorage.getItem('wv_snake_last_record')||0);
+let prevBest=Number(localStorage.getItem('wv_snake_prev_best')||0);
+let coins=Number(localStorage.getItem('wv_snake_coins')||0);
+let selectedSkin=localStorage.getItem('wv_snake_skin')||'wv';
+let owned=JSON.parse(localStorage.getItem('wv_snake_owned')||'["wv"]');
+let playerCountryId=localStorage.getItem('wv_snake_player_country')||'brasil';
+let playerName='Brasil';
+let controlPos=localStorage.getItem('wv_snake_control_pos')||'left';
+const controlPositions=['left','right','center','top-left','top-right'];
+const controlPosNames={left:'ESQUERDA',right:'DIREITA',center:'CENTRO','top-left':'CIMA ESQ.','top-right':'CIMA DIR.'};
+const WORLD=11000,FOOD_COUNT=1850,MIN_FOOD=1450,AI_COUNT=19,TAU=Math.PI*2;
+const STAGES=[
+ {id:'normal',name:'JOGO NORMAL',seconds:10*60,qualify:8,safe:5*60,endRadius:260},
+ {id:'quartas',name:'QUARTAS DE FINAL',seconds:8*60,qualify:4,safe:0,endRadius:230},
+ {id:'semi',name:'SEMIFINAL',seconds:6*60,qualify:2,safe:0,endRadius:210},
+ {id:'final',name:'FINAL',seconds:5*60,qualify:1,safe:0,endRadius:190}
+];
+const WALL_STEP=60, START_RADIUS=WORLD/2-350, END_RADIUS=260;
+let matchTime=0, arenaRadius=START_RADIUS, champion=false, wallPulse=0, celebrationUntil=0, lastFxTime=performance.now();
+let matchStartClock=0, pauseStartClock=0, totalPausedMs=0;
+let audioCtx=null,musicTimer=null,musicOn=localStorage.getItem('wv_snake_music')==='1',masterGain=null;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d),lerp=(a,b,t)=>a+(b-a)*t;
+const skinDefs=[
+ {id:'wv',name:'WV Neon Verde',price:0,type:'solid',colors:['#38ef7d','#22d3ee']},
+ {id:'brasil',name:'Brasil',price:120,type:'flag',colors:['#009b3a','#ffdf00','#002776','#ffffff']},
+ {id:'argentina',name:'Argentina',price:120,type:'flag',colors:['#74acdf','#ffffff','#f6b40e','#74acdf']},
+ {id:'franca',name:'França',price:120,type:'flag',colors:['#0055a4','#ffffff','#ef4135']},
+ {id:'alemanha',name:'Alemanha',price:120,type:'flag',colors:['#000000','#dd0000','#ffce00']},
+ {id:'espanha',name:'Espanha',price:120,type:'flag',colors:['#aa151b','#f1bf00','#aa151b']},
+ {id:'portugal',name:'Portugal',price:120,type:'flag',colors:['#006600','#ff0000','#ffcc00']},
+ {id:'inglaterra',name:'Inglaterra',price:120,type:'flag',colors:['#ffffff','#cf142b','#ffffff']},
+ {id:'mexico',name:'México',price:140,type:'flag',colors:['#006847','#ffffff','#ce1126']},
+ {id:'eua',name:'Estados Unidos',price:140,type:'flag',colors:['#b22234','#ffffff','#3c3b6e']},
+ {id:'canada',name:'Canadá',price:140,type:'flag',colors:['#ff0000','#ffffff','#ff0000']},
+ {id:'japao',name:'Japão',price:150,type:'flag',colors:['#ffffff','#bc002d','#ffffff']},
+ {id:'marrocos',name:'Marrocos',price:160,type:'flag',colors:['#c1272d','#006233','#c1272d']},
+ {id:'uruguai',name:'Uruguai',price:160,type:'flag',colors:['#ffffff','#0038a8','#fcd116']},
+ {id:'italia',name:'Itália',price:170,type:'flag',colors:['#009246','#ffffff','#ce2b37']},
+ {id:'holanda',name:'Holanda',price:170,type:'flag',colors:['#ae1c28','#ffffff','#21468b']},
+ {id:'croacia',name:'Croácia',price:180,type:'flag',colors:['#ff0000','#ffffff','#171796']},
+ {id:'belgica',name:'Bélgica',price:180,type:'flag',colors:['#000000','#fae042','#ed2939']},
+ {id:'colombia',name:'Colômbia',price:180,type:'flag',colors:['#fcd116','#003893','#ce1126']},
+ {id:'egito',name:'Egito',price:180,type:'flag',colors:['#ce1126','#ffffff','#000000']},
+ {id:'senegal',name:'Senegal',price:180,type:'flag',colors:['#00853f','#fdef42','#e31b23']},
+ {id:'coreia',name:'Coreia do Sul',price:180,type:'flag',colors:['#ffffff','#c60c30','#003478']},
+ {id:'australia',name:'Austrália',price:180,type:'flag',colors:['#00008b','#ffffff','#ff0000']},
+ {id:'suica',name:'Suíça',price:180,type:'flag',colors:['#ff0000','#ffffff','#ff0000']},
+ {id:'gana',name:'Gana',price:180,type:'flag',colors:['#ce1126','#fcd116','#006b3f','#000000']},
+ {id:'noruega',name:'Noruega',price:180,type:'flag',colors:['#ba0c2f','#ffffff','#00205b']},
+ {id:'neonFire',name:'Neon Fogo',price:220,type:'solid',colors:['#ff315f','#ff7b00','#ffd166']},
+ {id:'rainbow',name:'Arco-Íris Pro',price:280,type:'rainbow',colors:['#ff3b61','#ffd166','#38ef7d','#22d3ee','#a78bfa']}
+];
+const aiNames=['Brasil','Argentina','França','Alemanha','Espanha','Portugal','Inglaterra','México','EUA','Canadá','Japão','Marrocos','Uruguai','Itália','Holanda','Croácia','Bélgica','Colômbia','Egito','Senegal'];
+const aiSkinIds=['brasil','argentina','franca','alemanha','espanha','portugal','inglaterra','mexico','eua','canada','japao','marrocos','uruguai','italia','holanda','croacia','belgica','colombia','egito','senegal'];
+const countryOptions=[
+ {id:'brasil',name:'Brasil'}, {id:'argentina',name:'Argentina'}, {id:'franca',name:'França'}, {id:'alemanha',name:'Alemanha'},
+ {id:'espanha',name:'Espanha'}, {id:'portugal',name:'Portugal'}, {id:'inglaterra',name:'Inglaterra'}, {id:'mexico',name:'México'},
+ {id:'eua',name:'Estados Unidos'}, {id:'canada',name:'Canadá'}, {id:'japao',name:'Japão'}, {id:'marrocos',name:'Marrocos'},
+ {id:'uruguai',name:'Uruguai'}, {id:'italia',name:'Itália'}, {id:'holanda',name:'Holanda'}, {id:'croacia',name:'Croácia'},
+ {id:'belgica',name:'Bélgica'}, {id:'colombia',name:'Colômbia'}, {id:'egito',name:'Egito'}, {id:'senegal',name:'Senegal'}
+];
+function normalizeCountryId(id){return countryOptions.some(c=>c.id===id)?id:'brasil'}
+function getCountryName(id){const c=countryOptions.find(c=>c.id===id);return c?c.name:'Brasil'}
+function setupCountrySelect(){
+ if(!playerCountrySelect)return;
+ playerCountryId=normalizeCountryId(playerCountryId);
+ playerCountrySelect.innerHTML=countryOptions.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+ playerCountrySelect.value=playerCountryId;
+ playerName=getCountryName(playerCountryId);
+ selectedSkin=playerCountryId;
+}
+function getPlayerCountry(){
+ playerCountryId=normalizeCountryId(playerCountrySelect?playerCountrySelect.value:playerCountryId);
+ playerName=getCountryName(playerCountryId);
+ selectedSkin=playerCountryId;
+ localStorage.setItem('wv_snake_player_country',playerCountryId);
+ localStorage.setItem('wv_snake_skin',selectedSkin);
+ return {id:playerCountryId,name:playerName};
+}
+function getAiCountryPool(){return countryOptions.filter(c=>c.id!==playerCountryId)}
+function powerScore(s){return (s.score||0)+(s.wanted||0)*7+(s.kills||0)*120}
+function saveStore(){localStorage.setItem('wv_snake_coins',coins);localStorage.setItem('wv_snake_owned',JSON.stringify(owned));localStorage.setItem('wv_snake_skin',selectedSkin)}
+function getSkin(id){return skinDefs.find(s=>s.id===id)||skinDefs[0]}
+function updateStoreNumbers(){coinsHud.textContent=coins;coinsStat.textContent=coins;shopCoins.textContent=coins;bestStat.textContent=best;lastRecordStat.textContent=lastRecord;prevBestStat.textContent=prevBest}
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toast.classList.remove('show'),1500)}
+const flagEmoji={brasil:'🇧🇷',argentina:'🇦🇷',franca:'🇫🇷',alemanha:'🇩🇪',espanha:'🇪🇸',portugal:'🇵🇹',inglaterra:'🏴',mexico:'🇲🇽',eua:'🇺🇸',canada:'🇨🇦',japao:'🇯🇵',marrocos:'🇲🇦',uruguai:'🇺🇾',italia:'🇮🇹',holanda:'🇳🇱',croacia:'🇭🇷',belgica:'🇧🇪',colombia:'🇨🇴',egito:'🇪🇬',senegal:'🇸🇳',coreia:'🇰🇷',australia:'🇦🇺',suica:'🇨🇭',gana:'🇬🇭',noruega:'🇳🇴'};
+function addDeathFeedback(s,killer){if(!deathFeed||!s||s.isPlayer)return;const item=document.createElement('div');item.className='deathItem';const flag=flagEmoji[s.skinId]||'🏳️';const by=killer&&killer.name?` por ${killer.name}`:'';item.innerHTML=`${flag} ${s.name} eliminado${by}<small>${liveSnakes().length} competidores vivos</small>`;deathFeed.prepend(item);while(deathFeed.children.length>5)deathFeed.lastChild.remove();setTimeout(()=>{item.style.opacity='0';item.style.transform='translateY(-8px)';item.style.transition='.35s';setTimeout(()=>item.remove(),420)},3600)}
+function updateSoundButton(){if(!soundBtn)return;soundBtn.textContent=musicOn?'SOM: LIGADO':'SOM: DESLIGADO';soundBtn.classList.toggle('soundOn',musicOn)}
+function playTone(freq,dur=.16,type='sine',vol=.045){if(!audioCtx||!masterGain||!musicOn)return;const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.03)}
+function startMusic(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(!masterGain){masterGain=audioCtx.createGain();masterGain.gain.value=.32;masterGain.connect(audioCtx.destination)}audioCtx.resume();clearInterval(musicTimer);let step=0;const notes=[196,246.94,293.66,329.63,392,329.63,293.66,246.94];musicTimer=setInterval(()=>{if(!musicOn||!playing&&!menu.classList.contains('hide'))return;const n=notes[step++%notes.length];playTone(n,.18,'triangle',.035);if(step%4===0)playTone(n/2,.28,'sine',.025)},310)}catch(e){musicOn=false;showToast('Som indisponível neste navegador.')}}
+function toggleMusic(){musicOn=!musicOn;localStorage.setItem('wv_snake_music',musicOn?'1':'0');updateSoundButton();if(musicOn){startMusic();showToast('Som de fundo ligado.')}else{clearInterval(musicTimer);showToast('Som desligado.')}}
+function resize(){DPR=Math.max(1,Math.min(2.2,devicePixelRatio||1));W=Math.max(320,innerWidth);H=Math.max(420,innerHeight);canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize,{passive:true});addEventListener('orientationchange',()=>setTimeout(resize,180),{passive:true});resize();updateStoreNumbers();
+function patternColor(s,i){const sk=getSkin(s.skinId);if(sk.type==='rainbow')return sk.colors[i%sk.colors.length];if(sk.type==='flag')return sk.colors[Math.floor((i/4))%sk.colors.length];return sk.colors[i%sk.colors.length]}
+function mainColor(s){return getSkin(s.skinId).colors[0]||'#38ef7d'}
+function randomPoint(radius=arenaRadius-280){const a=rand(0,TAU),r=Math.sqrt(Math.random())*Math.max(80,radius);return{x:Math.cos(a)*r,y:Math.sin(a)*r}}
+function makeSnake(name,isPlayer=false,skinId=null){
+ const pos=isPlayer?{x:0,y:0}:randomPoint(START_RADIUS*.82),x=pos.x,y=pos.y,len=isPlayer?36:rand(30,96),angle=rand(0,TAU);
+ const s={name,isPlayer,x,y,angle,target:angle,speed:isPlayer?176:rand(132,188),turn:isPlayer?5.35:rand(3.0,4.75),radius:isPlayer?13:rand(10,15),wanted:len,body:[],alive:true,skinId:skinId||(isPlayer?selectedSkin:aiSkinIds[(Math.random()*aiSkinIds.length)|0]),score:0,aiTimer:0,boostEnergy:100,glow:0,temper:rand(.9,1.35),danger:0,kills:0};
+ for(let i=0;i<len;i++)s.body.push({x:x-Math.cos(angle)*i*10,y:y-Math.sin(angle)*i*10});return s;
+}
+function spawnFood(n=1,around=null){for(let i=0;i<n;i++){let x,y;if(around){x=around.x+rand(-560,560);y=around.y+rand(-560,560);if(Math.hypot(x,y)>arenaRadius-90){const p=randomPoint(arenaRadius-120);x=p.x;y=p.y}}else{const p=randomPoint(arenaRadius-110);x=p.x;y=p.y}foods.push({x,y,r:rand(3.2,8.2),v:rand(.6,1.6),h:rand(0,360),value:1})}}
+function spawnSpecialItem(type=null){const p=randomPoint(arenaRadius-180);const t=type||(Math.random()<.53?'triangle':'x');const item={type:t,x:p.x,y:p.y,life:t==='white'?9999:rand(10,17),pulse:rand(0,TAU),r:t==='white'?24:18};specialItems.push(item)}
+function maybeSpawnSpecialItems(dt){if(!playing||paused)return;specialSpawnTimer-=dt;if(specialSpawnTimer<=0){specialSpawnTimer=rand(7,13);if(specialItems.filter(i=>i.type!=='white').length<3)spawnSpecialItem()}if(!whiteBallSpawned&&!whiteBallConsumed&&matchTime>rand(45,120)){whiteBallSpawned=true;spawnSpecialItem('white')}}
+function rebuildSnakeBody(s,len=null){const l=Math.floor(len||s.wanted);s.body=[];for(let i=0;i<l;i++)s.body.push({x:s.x-Math.cos(s.angle)*i*10,y:s.y-Math.sin(s.angle)*i*10})}
+function resetSnakeToStart(s){const p=s.isPlayer?{x:0,y:0}:randomPoint(START_RADIUS*.65);s.x=p.x;s.y=p.y;s.angle=s.isPlayer?0:Math.atan2(-s.y,-s.x)+rand(-.65,.65);s.target=s.angle;s.score=0;s.wanted=s.isPlayer?36:rand(30,54);s.boostEnergy=100;s.danger=2.4;s.glow=1.4;rebuildSnakeBody(s);if(s.isPlayer)score=0;burst(s.x,s.y,'#ff3b61',28)}
+function applySpecialItem(s,item){if(!s||!s.alive)return;if(item.type==='triangle'){s.score=Math.max(0,Math.floor((s.score||0)*.5));s.wanted=Math.max(14,s.wanted*.5);while(s.body.length>Math.floor(s.wanted))s.body.pop();s.glow=1.1;burst(s.x,s.y,'#ffd166',26);if(s.isPlayer){score=s.score;showToast('⚠️ Triângulo: metade dos pontos e tamanho.')}}else if(item.type==='x'){resetSnakeToStart(s);if(s.isPlayer)showToast('❌ X vermelho: voltou ao início e zerou.')}else if(item.type==='white'){s.wanted=Math.max(s.wanted+12,s.wanted*2);rebuildSnakeBody(s);s.glow=2;whiteBallConsumed=true;burst(s.x,s.y,'#ffffff',70);if(s.isPlayer){score=s.score;showToast('⚪ Bola branca: tamanho dobrado!')}}}
+function checkSpecialItems(s){for(let i=specialItems.length-1;i>=0;i--){const item=specialItems[i];if(dist(s.x,s.y,item.x,item.y)<s.radius+item.r+7){specialItems.splice(i,1);applySpecialItem(s,item)}}}
+function burst(x,y,color,count=18){for(let i=0;i<count;i++)particles.push({x,y,vx:rand(-180,180),vy:rand(-180,180),life:rand(.35,.9),color,r:rand(2,6)})}
+function addConfettiWave(count=120){const colors=['#ff3b61','#ffd166','#38ef7d','#22d3ee','#a78bfa','#ffffff','#ff7b00'];for(let i=0;i<count;i++)screenFx.push({type:'confetti',x:rand(0,W),y:rand(-80,H*.35),vx:rand(-90,90),vy:rand(90,260),rot:rand(0,TAU),vr:rand(-8,8),life:rand(2.4,4.2),max:4.2,w:rand(5,12),h:rand(8,18),color:colors[(Math.random()*colors.length)|0]})}
+function addFirework(x=rand(W*.15,W*.85),y=rand(H*.12,H*.48)){const colors=['#ffdf00','#22d3ee','#ff3b61','#38ef7d','#ffffff','#a78bfa'];const color=colors[(Math.random()*colors.length)|0];for(let i=0;i<64;i++){const a=i/64*TAU,sp=rand(85,280);screenFx.push({type:'spark',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rand(.85,1.55),max:1.55,r:rand(2,4.8),color})}}
+function celebrateChampion(){celebrationUntil=performance.now()+6500;addConfettiWave(180);for(let i=0;i<5;i++)setTimeout(()=>{addFirework();playTone(523.25+i*70,.18,'square',.035)},i*430)}
+function formatTime(sec){sec=Math.max(0,Math.floor(sec));const m=String(Math.floor(sec/60)).padStart(2,'0'),r=String(sec%60).padStart(2,'0');return `${m}:${r}`}
+function currentStage(){return STAGES[stageIndex]||STAGES[STAGES.length-1]}
+function stageSeconds(){return currentStage().seconds}
+function stageSafeSeconds(){return currentStage().safe||0}
+function stageEndRadius(){return currentStage().endRadius||END_RADIUS}
+function totalPower(s){return (s.tournamentScore||0)+powerScore(s)}
+function resetStageClock(){matchTime=0;matchStartClock=performance.now();pauseStartClock=0;totalPausedMs=0;arenaRadius=START_RADIUS;wallPulse=0;last=performance.now()}
+function syncMatchClock(){if(!playing||paused||!matchStartClock)return;matchTime=Math.max(0,(performance.now()-matchStartClock-totalPausedMs)/1000)}
+function setPaused(value){if(!playing)return;if(value&&!paused){paused=true;pauseStartClock=performance.now()}else if(!value&&paused){totalPausedMs+=performance.now()-pauseStartClock;pauseStartClock=0;paused=false;last=performance.now()}pauseBtn.textContent=paused?'▶️':'⏸️'}
+function applyControlPosition(){if(!controls)return;controlPos=controlPositions.includes(controlPos)?controlPos:'left';controls.classList.remove('ctrl-left','ctrl-right','ctrl-center','ctrl-top-left','ctrl-top-right');controls.classList.add('ctrl-'+controlPos);if(controlPosBtn)controlPosBtn.title='Controle: '+(controlPosNames[controlPos]||controlPos)}
+function cycleControlPosition(){const i=controlPositions.indexOf(controlPos);controlPos=controlPositions[(i+1)%controlPositions.length];localStorage.setItem('wv_snake_control_pos',controlPos);showToast('Controle: '+(controlPosNames[controlPos]||controlPos))}
+function isSafePhase(){return matchTime<stageSafeSeconds()}
+function reset(){snakes=[];eliminatedArchive=[];foods=[];particles=[];screenFx=[];specialItems=[];if(deathFeed)deathFeed.innerHTML='';score=0;paused=false;boosting=false;champion=false;spectating=false;playerDeathReason='';matchWinner=null;stageIndex=0;whiteBallSpawned=false;whiteBallConsumed=false;specialSpawnTimer=rand(5,10);resetStageClock();const chosen=getPlayerCountry();player=makeSnake(chosen.name,true,chosen.id);player.tournamentScore=0;snakes.push(player);const aiPool=getAiCountryPool();for(let i=0;i<AI_COUNT;i++){const c=aiPool[i%aiPool.length];const ai=makeSnake(c.name,false,c.id);ai.tournamentScore=0;snakes.push(ai)}spawnFood(FOOD_COUNT);camera.x=player.x;camera.y=player.y;playing=true;menu.classList.add('hide');shop.classList.add('hide');if(helpPanel)helpPanel.classList.add('hide');gameOver.classList.add('hide');if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');pauseBtn.textContent='⏸️';gameOver.classList.remove('celebration');if(musicOn)startMusic()}
+
+function fullRanking(){
+  const seen=new Set(),all=[];
+  for(const s of [...snakes,...eliminatedArchive]){if(!s||seen.has(s))continue;seen.add(s);all.push(s)}
+  return all.sort((a,b)=>{
+    if(a.alive!==b.alive)return a.alive?-1:1;
+    return totalPower(b)-totalPower(a);
+  });
+}
+function stageRanking(){return liveSnakes().sort((a,b)=>powerScore(b)-powerScore(a))}
+function makeStageSnake(base){
+  const ns=makeSnake(base.name,!!base.isPlayer,base.isPlayer?selectedSkin:base.skinId);
+  ns.tournamentScore=(base.tournamentScore||0)+powerScore(base);
+  ns.stageFrom=stageIndex;
+  return ns;
+}
+function advanceStage(reason){
+  if(!playing)return;
+  const stage=currentStage();
+  if(stageIndex>=STAGES.length-1){resolveTimeWinner();return}
+  const next=STAGES[stageIndex+1];
+  const qualifiers=stageRanking().slice(0,stage.qualify);
+  const qset=new Set(qualifiers);
+  for(const s of snakes){
+    if(!qset.has(s)){s.alive=false;s.tournamentScore=(s.tournamentScore||0)+powerScore(s);eliminatedArchive.push(s)}
+  }
+  const playerQualified=player&&qset.has(player);
+  if(player&&!playerQualified){spectating=true;player.alive=false;playerDeathReason=`Você não ficou entre os ${stage.qualify} classificados para ${next.name}.`;if(!eliminatedArchive.includes(player))eliminatedArchive.push(player)}
+  stageIndex++;
+  snakes=qualifiers.map(makeStageSnake);
+  player=snakes.find(s=>s.isPlayer)||player;
+  foods=[];particles=[];screenFx=[];specialItems=[];specialSpawnTimer=rand(5,10);if(deathFeed)deathFeed.innerHTML='';
+  resetStageClock();
+  arenaRadius=START_RADIUS;
+  spawnFood(Math.max(1000,Math.floor(FOOD_COUNT*(0.55+snakes.length/40))));
+  const focus=(player&&player.alive)?player:(snakes[0]||getCurrentWinner());
+  if(player&&player.alive)score=player.score;
+  if(focus){camera.x=focus.x;camera.y=focus.y}
+  showToast(`🏁 ${next.name}: ${snakes.length} classificados`);
+}
+function getCurrentWinner(){
+  const live=liveSnakes().sort((a,b)=>powerScore(b)-powerScore(a));
+  return live[0]||fullRanking()[0]||null;
+}
+function renderFinalRanking(winner){
+  const ranked=fullRanking();
+  if(winnerName)winnerName.textContent=winner?`${winner.name} 🏆`:'-';
+  if(finalRankList)finalRankList.innerHTML=ranked.slice(0,10).map((s,i)=>`<li class="${s===winner?'winner ':''}${s.isPlayer?'me':''}">${i+1}º ${s.name} — ${Math.floor(totalPower(s))}${s.alive?' • vivo':' • eliminado'}</li>`).join('');
+  return ranked;
+}
+function finishMatch(reason,isChampion=false){if(!playing)return;playing=false;champion=isChampion;matchWinner=matchWinner||getCurrentWinner();lastRecord=score;localStorage.setItem('wv_snake_last_record',lastRecord);if(score>best){prevBest=best;best=score;localStorage.setItem('wv_snake_prev_best',prevBest);localStorage.setItem('wv_snake_best',best);showToast('🏆 Novo recorde!')}else{localStorage.setItem('wv_snake_best',best);localStorage.setItem('wv_snake_prev_best',prevBest)}const earned=Math.max(isChampion?150:5,Math.floor(score/45)+Math.floor((player?player.wanted:0)/14)+(isChampion?250:0));coins+=earned;saveStore();updateStoreNumbers();const ranked=renderFinalRanking(matchWinner);const playerRank=player?ranked.indexOf(player)+1:0;finalRankValue=playerRank||finalRankValue;finalScore.textContent=score;finalLen.textContent=Math.floor(player?player.wanted:0);earnedCoins.textContent=earned;finalRank.textContent=isChampion?'1 🏆':(finalRankValue||'-');const winnerTxt=matchWinner?` Vencedor: ${matchWinner.name}.`:'';deathText.textContent=isChampion?'🏆 Você foi o campeão da Copa do Mundo 2026.':(reason||playerDeathReason||'Partida encerrada.')+winnerTxt;gameOver.classList.toggle('celebration',!!isChampion);if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');gameOver.classList.remove('hide');if(isChampion)celebrateChampion();renderShop()}
+function endGame(reason){spectating=true;playerDeathReason=reason||'Você foi eliminado.';showToast('Você foi eliminado. Acompanhe até sair o campeão.')}
+function winGame(){if(!player||!player.alive||champion)return;matchWinner=player;burst(player.x,player.y,mainColor(player),90);finishMatch('Você foi o campeão da Copa do Mundo 2026',true)}
+function outsideArena(s){return Math.hypot(s.x,s.y)>arenaRadius-s.radius}
+function wallAvoidAngle(s,margin=560){const d=Math.hypot(s.x,s.y);if(d<arenaRadius-margin)return null;return Math.atan2(-s.y,-s.x)+rand(-.28,.28)}
+function angleDiff(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
+function nearestFood(s,range){let bestF=null,bd=range;for(const f of foods){const d=dist(s.x,s.y,f.x,f.y);if(d<bd){bd=d;bestF=f}}return bestF}
+function bodyDanger(s,range=115){let vx=0,vy=0,hit=false;for(const o of snakes){if(o===s||!o.alive)continue;const step=o.isPlayer?5:8;for(let i=4;i<o.body.length;i+=step){const p=o.body[i],d=dist(s.x,s.y,p.x,p.y);if(d<range){hit=true;const k=(range-d)/range;vx+=(s.x-p.x)/(d||1)*k;vy+=(s.y-p.y)/(d||1)*k}}}return hit?Math.atan2(vy,vx):null}
+
+function liveSnakes(){return snakes.filter(s=>s.alive)}
+function isFinalFive(){return liveSnakes().length<=5}
+function dangerAngleAdvanced(s,range=190,includeSelf=true){let vx=0,vy=0,hit=false;for(const o of snakes){if(!o.alive)continue;if(o===s&&!includeSelf)continue;const step=o===s?3:(o.isPlayer?4:5);const start=o===s?16:5;for(let i=start;i<o.body.length;i+=step){const p=o.body[i],d=dist(s.x,s.y,p.x,p.y);if(d<range){hit=true;const k=(range-d)/range;vx+=(s.x-p.x)/(d||1)*k;vy+=(s.y-p.y)/(d||1)*k}}}return hit?Math.atan2(vy,vx):null}
+function predictedDanger(s,ang,look=175){const nx=s.x+Math.cos(ang)*look,ny=s.y+Math.sin(ang)*look;if(Math.hypot(nx,ny)>arenaRadius-s.radius-95)return 9999;let min=9999;for(const o of snakes){if(!o.alive)continue;const step=o===s?4:5,start=o===s?18:6;for(let i=start;i<o.body.length;i+=step){const p=o.body[i],d=dist(nx,ny,p.x,p.y);if(d<min)min=d}}return min}
+function chooseSafeAngle(s,base){let best=base,bestScore=-999999;const rivals=liveSnakes().filter(o=>o!==s);const food=nearestFood(s,950);for(let k=-7;k<=7;k++){const ang=base+k*.22;const safe=predictedDanger(s,ang,210);let val=safe*8-Math.abs(k)*7;const wx=s.x+Math.cos(ang)*260,wy=s.y+Math.sin(ang)*260;val-=Math.max(0,Math.hypot(wx,wy)-arenaRadius+260)*8;if(food)val-=dist(wx,wy,food.x,food.y)*.04;for(const r of rivals){const da=Math.abs(angleDiff(ang,Math.atan2(r.y-s.y,r.x-s.x)));if(dist(s.x,s.y,r.x,r.y)<620)val+=(da<.55?-170:35)}if(val>bestScore){bestScore=val;best=ang}}return best}
+function aiSkill(){const total=Math.max(1,stageSeconds()-stageSafeSeconds());return clamp((matchTime-stageSafeSeconds())/total,0,1)}
+function huntTargetFor(s,range){let best=null,bestVal=-999999;const skill=aiSkill();for(const o of snakes){if(!o.alive||o===s)continue;const d=dist(s.x,s.y,o.x,o.y);if(d>range)continue;const sizeAdv=(s.wanted-o.wanted);const smaller=o.wanted<s.wanted*(1.04+skill*.22);const wounded=o.wanted<45;const val=(smaller?260:0)+(wounded?90:0)+sizeAdv*3-d*.18+(o.isPlayer?20:0);if(val>bestVal){bestVal=val;best=o}}return best}
+function interceptAngle(s,target,skill){const lead=clamp(dist(s.x,s.y,target.x,target.y)/520,0,1.7)*(0.35+skill*.95);const px=target.x+Math.cos(target.angle)*target.speed*lead;const py=target.y+Math.sin(target.angle)*target.speed*lead;const base=Math.atan2(py-s.y,px-s.x);const side=(Math.sin((s.x+target.y)*.001+matchTime*.7)>0?1:-1);const surround=side*(.18+skill*.62);return base+surround}
+function resolveTimeWinner(){const live=stageRanking();const winner=live[0]||getCurrentWinner();if(!winner)return;if(stageIndex<STAGES.length-1){advanceStage('Tempo da fase encerrado.');return}matchWinner=winner;if(player&&player.alive&&winner===player){winGame();return}finishMatch(`Final encerrada pelo tempo/círculo.`,false)}
+function updateAI(s,dt){
+ s.aiTimer-=dt;
+ const skill=aiSkill(), final5=isFinalFive(), safe=isSafePhase();
+ let desired=s.target;
+ const wall=wallAvoidAngle(s,final5?1180:700+skill*360);
+ const dangerRange=(safe?135:175)+skill*130+(final5?65:0);
+ const danger=final5||skill>.42?dangerAngleAdvanced(s,dangerRange,true):bodyDanger(s,150+s.radius*2+skill*70);
+ if(wall!==null){desired=chooseSafeAngle(s,wall);s.danger=1.6+skill*.6}
+ else if(danger!==null){desired=chooseSafeAngle(s,danger);s.danger=1.45+skill*.8}
+ else{
+   s.danger=Math.max(0,s.danger-dt*(1.05+skill*.65));
+   const food=nearestFood(s,(safe?1150:1300)+skill*850+(final5?550:0)+(s.wanted*3.2));
+   let target=food?Math.atan2(food.y-s.y,food.x-s.x):s.target;
+   const hunt=huntTargetFor(s, safe?0:(720+skill*1050+(final5?520:0)));
+   if(hunt){
+     const d=dist(s.x,s.y,hunt.x,hunt.y);
+     const aggressive=s.wanted>hunt.wanted*(1.00-skill*.06) || final5;
+     if(aggressive){
+       target=interceptAngle(s,hunt,skill);
+       if(d<560+skill*420){
+         const cut=Math.atan2(hunt.y-s.y,hunt.x-s.x)+(Math.random()<.5?1:-1)*(0.48+skill*.42);
+         target=chooseSafeAngle(s,lerp(target,cut,.42+skill*.28));
+       }
+       s.danger=Math.max(s.danger,.25+skill*.95);
+     }else{
+       target=Math.atan2(s.y-hunt.y,s.x-hunt.x)+rand(-.38,.38);
+       s.danger=Math.max(s.danger,.35);
+     }
+   }else{
+     const rivals=snakes.filter(o=>o!==s&&o.alive).sort((a,b)=>dist(s.x,s.y,a.x,a.y)-dist(s.x,s.y,b.x,b.y));
+     const near=rivals[0];
+     if(near&&dist(s.x,s.y,near.x,near.y)<760+skill*260){
+       const bigger=s.wanted>near.wanted*(1.10-skill*.13);
+       const a=Math.atan2(near.y-s.y,near.x-s.x);
+       target=bigger&&Math.random()<(.50+skill*.36)?a+rand(-.30,.30):a+Math.PI+rand(-.55,.55);
+     }
+   }
+   if(final5)target=chooseSafeAngle(s,target);
+   if(s.aiTimer<=0){
+     s.aiTimer=rand(.28,.86)/(s.temper*(1+skill*.72));
+     target=chooseSafeAngle(s,target+rand(-.32+skill*.18,.32-skill*.18));
+   }
+   desired=target;
+ }
+ s.target=desired;
+}
+function updateSnake(s,dt){if(!s.alive)return;if(!s.isPlayer)updateAI(s,dt);const turn=clamp(angleDiff(s.angle,s.target),-s.turn*dt,s.turn*dt);s.angle+=turn;let sp=s.speed;
+ if(s.isPlayer&&boosting&&s.boostEnergy>2&&s.wanted>15){sp*=1.68;s.boostEnergy-=33*dt;s.wanted-=2.5*dt;if(Math.random()<.42)spawnFood(1,{x:s.x-Math.cos(s.angle)*24,y:s.y-Math.sin(s.angle)*24})}
+ else if(s.isPlayer){s.boostEnergy=clamp(s.boostEnergy+19*dt,0,100)}
+ if(!s.isPlayer&&s.danger>.1&&s.wanted>24){const skill=aiSkill();sp*=isFinalFive()?(1.16+skill*.14):(1.24+skill*.34);s.wanted-=isFinalFive()?(0.18+skill*.16)*dt:(0.35+skill*.42)*dt}else if(!s.isPlayer&&!isFinalFive()&&Math.random()<(.004+aiSkill()*.006)&&s.wanted>36){sp*=1.18+aiSkill()*.18;s.wanted-=.25*dt}
+ s.x+=Math.cos(s.angle)*sp*dt;s.y+=Math.sin(s.angle)*sp*dt;s.body.unshift({x:s.x,y:s.y});while(s.body.length<Math.floor(s.wanted))s.body.push({...s.body[s.body.length-1]});while(s.body.length>Math.floor(s.wanted))s.body.pop();s.glow=Math.max(0,s.glow-dt*2)}
+function eatFood(s){for(let i=foods.length-1;i>=0;i--){const f=foods[i];if(dist(s.x,s.y,f.x,f.y)<s.radius+f.r+5){foods.splice(i,1);s.wanted+=1.25+f.r*.15;s.score+=Math.round(6+f.r);s.glow=1;burst(f.x,f.y,`hsl(${f.h} 95% 62%)`,5);if(s.isPlayer)score=s.score;spawnFood(1,{x:s.x,y:s.y})}}}
+function checkCollision(s){for(const o of snakes){if(!o.alive)continue;const start=o===s?22:8;for(let i=start;i<o.body.length;i+=3){const p=o.body[i];if(dist(s.x,s.y,p.x,p.y)<s.radius+(o.radius*.72))return o}}return null}
+function protectSnake(s,reason){if(!s||!s.alive)return;const p=randomPoint(START_RADIUS*.78);s.x=p.x;s.y=p.y;s.angle=Math.atan2(-s.y,-s.x)+rand(-.55,.55);s.target=s.angle;s.danger=2.2;s.boostEnergy=100;s.wanted=Math.max(28,s.wanted*.94);s.body=[];for(let i=0;i<Math.floor(s.wanted);i++)s.body.push({x:s.x-Math.cos(s.angle)*i*10,y:s.y-Math.sin(s.angle)*i*10});burst(s.x,s.y,mainColor(s),12)}
+function killSnake(s,killer){if(!s.alive)return;if(!s.isPlayer&&isSafePhase()){protectSnake(s,killer);return}s.alive=false;burst(s.x,s.y,mainColor(s),42);addDeathFeedback(s,killer);if(killer&&killer!==s)killer.kills=(killer.kills||0)+1;for(let i=0;i<s.body.length;i+=2){const p=s.body[i];if(Math.hypot(p.x,p.y)<arenaRadius-40)foods.push({x:p.x+rand(-8,8),y:p.y+rand(-8,8),r:rand(4.2,8.8),v:1,h:rand(0,360),value:1})}if(s.isPlayer)endGame(killer&&killer!==s?`Você foi eliminado pela cobrinha ${killer.name}. Mata-mata: morreu, não volta mais.`:'Você bateu no próprio corpo. Mata-mata: morreu, não volta mais.')}
+function updateArena(dt){const before=matchTime;syncMatchClock();const total=stageSeconds(),safe=stageSafeSeconds();if(matchTime>=total){arenaRadius=stageEndRadius();resolveTimeWinner();return}if(matchTime<safe){arenaRadius=START_RADIUS}else{const activeTime=matchTime-safe,activeTotal=Math.max(1,total-safe);arenaRadius=lerp(START_RADIUS,stageEndRadius(),clamp(activeTime/activeTotal,0,1));if(before<safe||Math.floor((Math.max(0,before-safe))/WALL_STEP)!==Math.floor(activeTime/WALL_STEP))wallPulse=1}wallPulse=Math.max(0,wallPulse-dt*1.7);for(let i=foods.length-1;i>=0;i--){if(Math.hypot(foods[i].x,foods[i].y)>arenaRadius-25)foods.splice(i,1)}if(foods.length<MIN_FOOD)spawnFood(Math.min(60,MIN_FOOD-foods.length));maybeSpawnSpecialItems(dt);for(let i=specialItems.length-1;i>=0;i--){const it=specialItems[i];if(it.type!=='white'){it.life-=dt;if(it.life<=0)specialItems.splice(i,1)}else if(Math.hypot(it.x,it.y)>arenaRadius-35){const p=randomPoint(arenaRadius-180);it.x=p.x;it.y=p.y}}}
+function update(dt){if(!playing||paused)return;updateArena(dt);if(!playing)return;for(const s of snakes)updateSnake(s,dt);for(const s of snakes){if(s.alive){if(outsideArena(s)){killSnake(s,{name:'parede da arena'});continue}eatFood(s);checkSpecialItems(s);const hit=checkCollision(s);if(hit)killSnake(s,hit)}}const live=snakes.filter(s=>s.alive);const stage=currentStage();if(stageIndex<STAGES.length-1&&live.length<=stage.qualify){advanceStage('Classificação por eliminação.');return}if(stageIndex>=STAGES.length-1&&live.length===1){matchWinner=live[0];if(player&&player.alive&&live[0]===player)winGame();else finishMatch('Final encerrada no mata-mata.',false);return}for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;if(p.life<=0)particles.splice(i,1)}const focus=(player&&player.alive)?player:getCurrentWinner();if(focus){camera.x=lerp(camera.x,focus.x,.09);camera.y=lerp(camera.y,focus.y,.09);camera.zoom=lerp(camera.zoom,clamp(1.14-(focus.wanted/430),.72,1.08),.03)}}
+function worldToScreen(x,y){return{x:(x-camera.x)*camera.zoom+W/2,y:(y-camera.y)*camera.zoom+H/2}}
+function drawGrid(){ctx.save();ctx.globalAlpha=.32;ctx.strokeStyle='rgba(110,150,255,.16)';ctx.lineWidth=1;const step=90*camera.zoom,ox=(-camera.x*camera.zoom)%step,oy=(-camera.y*camera.zoom)%step;for(let x=ox;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=oy;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore()}
+function drawArenaWall(){const c=worldToScreen(0,0),r=arenaRadius*camera.zoom;ctx.save();ctx.beginPath();ctx.arc(c.x,c.y,r,0,TAU);ctx.strokeStyle=wallPulse>0?'rgba(255,59,97,.98)':'rgba(255,59,97,.72)';ctx.lineWidth=(8+wallPulse*12)*camera.zoom;ctx.shadowColor='#ff3b61';ctx.shadowBlur=22+wallPulse*28;ctx.stroke();ctx.globalAlpha=.18+wallPulse*.14;ctx.beginPath();ctx.arc(c.x,c.y,r+16*camera.zoom,0,TAU);ctx.strokeStyle='#ff3b61';ctx.lineWidth=18*camera.zoom;ctx.stroke();ctx.restore()}
+function drawMatchInfo(){
+  if(!playing)return;
+  syncMatchClock();
+  const remaining=clamp(stageSeconds()-matchTime,0,stageSeconds());
+  ctx.save();
+  const x=W/2,y=Math.max(22,envTop());
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.font='900 16px Arial';
+  const txt=currentStage().name+' • ⏱️ '+formatTime(remaining);
+  const w=ctx.measureText(txt).width+34;
+  ctx.fillStyle='rgba(4,10,22,.68)';
+  ctx.strokeStyle='rgba(255,255,255,.14)';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x-w/2,y-16,w,32,16);else ctx.rect(x-w/2,y-16,w,32);
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  ctx.fillText(txt,x,y+1);
+  ctx.restore();
+}
+function envTop(){return 24}
+function drawSpecialItems(){const t=performance.now()/1000;for(const item of specialItems){const p=worldToScreen(item.x,item.y);if(p.x<-70||p.x>W+70||p.y<-70||p.y>H+70)continue;const pulse=1+Math.sin(t*5+item.pulse)*.12;const r=item.r*camera.zoom*pulse;ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=24;if(item.type==='triangle'){ctx.shadowColor='#ffd166';ctx.fillStyle='#ffd166';ctx.strokeStyle='rgba(30,20,0,.85)';ctx.lineWidth=3*camera.zoom;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.92,r*.68);ctx.lineTo(-r*.92,r*.68);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(20,15,0,.9)';ctx.font=`900 ${Math.max(12,15*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*.12)}else if(item.type==='x'){ctx.shadowColor='#ff3b61';ctx.strokeStyle='#ff3b61';ctx.lineWidth=7*camera.zoom;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-r*.72,-r*.72);ctx.lineTo(r*.72,r*.72);ctx.moveTo(r*.72,-r*.72);ctx.lineTo(-r*.72,r*.72);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=2*camera.zoom;ctx.stroke()}else{ctx.shadowColor='#ffffff';ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(34,211,238,.95)';ctx.lineWidth=3*camera.zoom;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(8,13,26,.82)';ctx.font=`900 ${Math.max(10,13*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('2X',0,0)}ctx.restore()}}
+function drawFood(){const t=performance.now()/1000;for(const f of foods){const p=worldToScreen(f.x,f.y);if(p.x<-50||p.x>W+50||p.y<-50||p.y>H+50)continue;const r=(f.r+Math.sin(t*f.v+f.x)*1.1)*camera.zoom;ctx.save();ctx.shadowColor=`hsl(${f.h} 95% 60%)`;ctx.shadowBlur=12;ctx.fillStyle=`hsl(${f.h} 95% 62%)`;ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fill();ctx.restore()}}
+function drawSnake(s){if(!s.alive||s.body.length<2)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const glow=mainColor(s);ctx.beginPath();for(let i=s.body.length-1;i>=0;i--){const p=worldToScreen(s.body[i].x,s.body[i].y);if(i===s.body.length-1)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.strokeStyle='rgba(255,255,255,.10)';ctx.lineWidth=s.radius*3.25*camera.zoom;ctx.shadowColor=glow;ctx.shadowBlur=20+s.glow*18;ctx.stroke();
+ for(let start=0;start<3;start++){ctx.beginPath();let moved=false;for(let i=s.body.length-1-start;i>=0;i-=3){const p=worldToScreen(s.body[i].x,s.body[i].y);if(!moved){ctx.moveTo(p.x,p.y);moved=true}else ctx.lineTo(p.x,p.y)}ctx.strokeStyle=patternColor(s,start);ctx.lineWidth=s.radius*2.02*camera.zoom;ctx.shadowBlur=10;ctx.stroke()}
+ const head=worldToScreen(s.x,s.y),rr=s.radius*camera.zoom;ctx.fillStyle=patternColor(s,0);ctx.shadowColor=glow;ctx.shadowBlur=22;ctx.beginPath();ctx.arc(head.x,head.y,rr*1.14,0,TAU);ctx.fill();const ex=Math.cos(s.angle),ey=Math.sin(s.angle),px=-ey,py=ex;ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(head.x+ex*rr*.48+px*rr*.42,head.y+ey*rr*.48+py*rr*.42,rr*.23,0,TAU);ctx.arc(head.x+ex*rr*.48-px*rr*.42,head.y+ey*rr*.48-py*rr*.42,rr*.23,0,TAU);ctx.fill();ctx.fillStyle='#07111e';ctx.beginPath();ctx.arc(head.x+ex*rr*.58+px*rr*.44,head.y+ey*rr*.58+py*rr*.44,rr*.1,0,TAU);ctx.arc(head.x+ex*rr*.58-px*rr*.44,head.y+ey*rr*.58-py*rr*.44,rr*.1,0,TAU);ctx.fill();if(s.isPlayer||dist(s.x,s.y,player.x,player.y)<900){ctx.font=`900 ${Math.max(10,12*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.fillStyle='rgba(240,248,255,.88)';ctx.fillText(s.name,head.x,head.y-rr-12)}ctx.restore()}
+function drawParticles(){for(const p of particles){const q=worldToScreen(p.x,p.y);ctx.save();ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(q.x,q.y,p.r*camera.zoom,0,TAU);ctx.fill();ctx.restore()}}
+function updateAndDrawScreenFx(){const now=performance.now(),dt=Math.min(.035,(now-lastFxTime)/1000||.016);lastFxTime=now;if(now<celebrationUntil&&Math.random()<.08)addConfettiWave(10);if(now<celebrationUntil&&Math.random()<.025)addFirework();for(let i=screenFx.length-1;i>=0;i--){const p=screenFx[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.type==='confetti'?110:80)*dt;p.vx*=p.type==='spark'?.985:.998;p.vy*=p.type==='spark'?.985:1;p.rot=(p.rot||0)+(p.vr||0)*dt;if(p.life<=0||p.y>H+80){screenFx.splice(i,1);continue}ctx.save();ctx.globalAlpha=clamp(p.life/(p.max||1),0,1);ctx.fillStyle=p.color;if(p.type==='confetti'){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}else{ctx.shadowColor=p.color;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.restore()}}
+function drawVignette(){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function render(){ctx.clearRect(0,0,W,H);drawGrid();drawArenaWall();drawFood();drawSpecialItems();for(const s of [...snakes].sort((a,b)=>a.wanted-b.wanted))drawSnake(s);drawParticles();drawVignette();drawMatchInfo();updateAndDrawScreenFx();if(paused&&playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 38px Arial';ctx.textAlign='center';ctx.fillText('PAUSADO',W/2,H/2)}}
+function updateSpectatorExitButton(){if(!spectatorExitBtn)return;const show=playing&&spectating&&player&&!player.alive;show?spectatorExitBtn.classList.remove('hide'):spectatorExitBtn.classList.add('hide')}
+function refreshHud(){if(!player)return;const live=snakes.filter(s=>s.alive).sort((a,b)=>powerScore(b)-powerScore(a));const ranked=fullRanking();const rank=ranked.indexOf(player)+1;finalRankValue=rank>0?rank:finalRankValue;scoreEl.textContent=score;const phase=currentStage().name;infoEl.textContent=player.alive?`${phase} • ${live.length} vivos • Tam. ${Math.floor(player.wanted)} • Rank ${finalRankValue}`:`${phase} • Assistindo • ${live.length} vivos • Seu rank ${finalRankValue}`;leaderEl.innerHTML=ranked.slice(0,10).map(s=>`<li class="${s.isPlayer?'me':''}">${s.name} — ${Math.floor(totalPower(s))}${s.alive?'':' ✖'}</li>`).join('');updateSpectatorExitButton()}
+function loop(now){const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);render();if(playing)refreshHud();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function setTargetFromPoint(clientX,clientY){if(!player||!player.alive)return;player.target=Math.atan2(clientY-H/2,clientX-W/2)}
+addEventListener('mousemove',e=>{if(playing)setTargetFromPoint(e.clientX,e.clientY)},{passive:true});
+let touchAim={active:false,startX:0,startY:0,lastX:0,lastY:0};
+addEventListener('touchstart',e=>{
+  if(!playing||e.target.closest('.btn'))return;
+  const t=e.touches[0];
+  touchAim={active:true,startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastY:t.clientY};
+  setTargetFromPoint(t.clientX,t.clientY);
+  e.preventDefault();
+},{passive:false});
+addEventListener('touchmove',e=>{
+  if(!playing||e.target.closest('.btn'))return;
+  const t=e.touches[0];
+  const dx=t.clientX-touchAim.startX,dy=t.clientY-touchAim.startY;
+  const mdx=t.clientX-touchAim.lastX,mdy=t.clientY-touchAim.lastY;
+  if(Math.hypot(dx,dy)>5){player.target=Math.atan2(dy,dx)}
+  else if(Math.hypot(mdx,mdy)>2){player.target=Math.atan2(mdy,mdx)}
+  else setTargetFromPoint(t.clientX,t.clientY);
+  touchAim.lastX=t.clientX;touchAim.lastY=t.clientY;
+  e.preventDefault();
+},{passive:false});
+addEventListener('touchend',()=>{touchAim.active=false},{passive:true});
+addEventListener('touchcancel',()=>{touchAim.active=false},{passive:true});
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')boosting=true;if(e.key.toLowerCase()==='p')setPaused(!paused)});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')boosting=false});setInterval(()=>{if(!playing||!player)return;let x=0,y=0;if(keys.arrowleft||keys.a)x--;if(keys.arrowright||keys.d)x++;if(keys.arrowup||keys.w)y--;if(keys.arrowdown||keys.s)y++;if(x||y)player.target=Math.atan2(y,x)},16);
+function handleJoy(e){return}
+function resetJoy(){return}
+if(joy){joy.addEventListener('pointerdown',e=>{});}
+function exitSpectatorToMenu(){playing=false;paused=false;spectating=false;champion=false;boosting=false;if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');gameOver.classList.add('hide');gameOver.classList.remove('celebration');shop.classList.add('hide');if(helpPanel)helpPanel.classList.add('hide');menu.classList.remove('hide');pauseBtn.textContent='⏸️';updateStoreNumbers();showToast('Você voltou ao menu inicial.')}
+pauseBtn.onclick=()=>setPaused(!paused);if(spectatorExitBtn)spectatorExitBtn.onclick=exitSpectatorToMenu;startBtn.onclick=reset;restartBtn.onclick=reset;if(helpBtn)helpBtn.onclick=()=>{helpPanel.classList.remove('hide');menu.classList.add('hide')};if(closeHelpBtn)closeHelpBtn.onclick=()=>{helpPanel.classList.add('hide');menu.classList.remove('hide')};openShopBtn.onclick=()=>{renderShop();shop.classList.remove('hide');menu.classList.add('hide')};if(backMenuBtn)backMenuBtn.onclick=()=>{gameOver.classList.add('hide');gameOver.classList.remove('celebration');menu.classList.remove('hide')};closeShopBtn.onclick=()=>{shop.classList.add('hide');if(!playing)menu.classList.remove('hide')};shopPlayBtn.onclick=()=>{shop.classList.add('hide');reset()};if(soundBtn){soundBtn.onclick=toggleMusic;updateSoundButton();}
+function drawSkinPreview(c,skin){const cctx=c.getContext('2d');const w=c.width=c.offsetWidth*2,h=c.height=c.offsetHeight*2;cctx.scale(2,2);cctx.clearRect(0,0,w,h);cctx.lineCap='round';cctx.lineJoin='round';for(let j=0;j<3;j++){cctx.beginPath();for(let i=0;i<90;i++){const x=8+i*(c.offsetWidth-16)/89,y=c.offsetHeight/2+Math.sin(i/9+j)*8;if(i===0)cctx.moveTo(x,y);else cctx.lineTo(x,y)}cctx.strokeStyle=skin.type==='rainbow'?skin.colors[j%skin.colors.length]:skin.colors[j%skin.colors.length];cctx.lineWidth=12;cctx.shadowBlur=8;cctx.shadowColor=cctx.strokeStyle;cctx.stroke()}cctx.fillStyle=skin.colors[0];cctx.beginPath();cctx.arc(c.offsetWidth-16,c.offsetHeight/2,12,0,TAU);cctx.fill()}
+function renderShop(){updateStoreNumbers();skinGrid.innerHTML='';skinDefs.forEach(skin=>{const isOwned=owned.includes(skin.id),selected=selectedSkin===skin.id;const div=document.createElement('div');div.className='skin '+(selected?'selected ':'')+(isOwned?'':'locked');div.innerHTML=`${!isOwned?`<span class="price">🪙 ${skin.price}</span>`:''}<canvas class="skinCanvas"></canvas><b>${skin.name}</b><small>${isOwned?(selected?'Selecionada':'Toque para usar'):'Toque para comprar'}</small>`;div.onclick=()=>{if(!owned.includes(skin.id)){if(coins<skin.price){showToast('Moedas insuficientes. Jogue mais para liberar.');return}coins-=skin.price;owned.push(skin.id);showToast('Skin liberada!')}selectedSkin=skin.id;saveStore();renderShop()};skinGrid.appendChild(div);drawSkinPreview(div.querySelector('canvas'),skin)})}
+if(playerCountrySelect){playerCountrySelect.addEventListener('change',()=>{getPlayerCountry();renderShop();showToast('País selecionado: '+playerName);});setupCountrySelect();}
+if(resetRecordBtn){resetRecordBtn.onclick=()=>{if(!confirm('Zerar recorde salvo? As moedas e skins serão mantidas.'))return;prevBest=best;best=0;lastRecord=0;localStorage.setItem('wv_snake_prev_best',prevBest);localStorage.setItem('wv_snake_best',best);localStorage.setItem('wv_snake_last_record',lastRecord);updateStoreNumbers();showToast('Recorde zerado. Moedas e skins mantidas.')}}
+renderShop();updateSoundButton();
+})();
+</script>
+</body>
+</html>
