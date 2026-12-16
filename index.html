@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#050814" />
-<title>WV Snake Copa 2026 - Rank Mobile Corrigido</title>
+<title>WV Snake Copa 2026</title>
 <style>
   :root{
     --bg:#050814;--panel:#10182d;--panel2:#151f39;--text:#f7fbff;--muted:#9fb0d1;
@@ -169,6 +169,18 @@
 }
 
 /*WV_HUD_EDITOR_CSS_END*/
+/*WV_PACOTE_2026_CSS*/
+.choiceLabel{text-align:left;font-size:12px;color:#b9c8e6;font-weight:900;letter-spacing:.6px;margin:14px auto 7px;max-width:520px}
+.choiceGrid{display:grid;gap:9px;max-width:520px;margin:0 auto}
+.choiceGrid.mode{grid-template-columns:1fr 1fr}
+.choiceGrid.diff{grid-template-columns:1fr 1fr 1fr}
+.choiceBtn{border:1px solid rgba(255,255,255,.14);background:linear-gradient(145deg,#1a2747,#10182d);color:#eff6ff;border-radius:16px;padding:12px 8px;font-weight:900;font-size:15px;cursor:pointer;line-height:1.25}
+.choiceBtn small{display:block;font-size:11px;font-weight:700;color:#9fb0d1;margin-top:3px}
+.choiceBtn.selected{outline:2px solid var(--green);background:linear-gradient(145deg,#14532d,#0b3d24)}
+.choiceGrid.diff .choiceBtn.selected{outline-color:var(--yellow);background:linear-gradient(145deg,#8a6d00,#5c4a00);color:#fff7d6}
+.choiceBtn:active{transform:scale(.97)}
+@media(max-width:760px){.choiceBtn{font-size:14px;padding:11px 6px}.choiceBtn small{font-size:10px}}
+/*WV_PACOTE_2026_CSS_END*/
 </style>
 </head>
 <body>
@@ -198,9 +210,20 @@
       <div class="stat"><b id="coinsStat">0</b><span>Moedas salvas</span></div>
     </div>
     <div class="nameBox"><label for="playerCountrySelect">Escolha seu país</label><select id="playerCountrySelect"></select></div>
+    <div class="choiceLabel">MODO DE JOGO</div>
+    <div class="choiceGrid mode" id="modeGrid">
+      <button type="button" class="choiceBtn" data-mode="rapido">⚡ RÁPIDO<small>6 minutos • ideal no celular</small></button>
+      <button type="button" class="choiceBtn" data-mode="torneio">🏆 TORNEIO<small>20 minutos • completo</small></button>
+    </div>
+    <div class="choiceLabel">DIFICULDADE</div>
+    <div class="choiceGrid diff" id="diffGrid">
+      <button type="button" class="choiceBtn" data-diff="facil">FÁCIL</button>
+      <button type="button" class="choiceBtn" data-diff="normal">NORMAL</button>
+      <button type="button" class="choiceBtn" data-diff="dificil">DIFÍCIL</button>
+    </div>
     <div class="row"><button class="primary" id="startBtn">COMEÇAR JOGO</button><button class="secondary" id="helpBtn">COMO JOGAR?</button><button class="secondary" id="openShopBtn">LOJA DE COBRAS</button><button class="secondary" id="soundBtn">SOM: DESLIGADO</button><button class="secondary" id="resetRecordBtn">ZERAR RECORDE</button></div>
     <div class="row audioRow"><label class="secondary btn audioFileLabel" for="audioFileInput" id="audioUploadBtn">🎵 ADICIONAR ÁUDIO</label><input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" hidden><button class="secondary" id="removeAudioBtn">REMOVER ÁUDIO</button></div>
-    <p class="note">PC: mouse/setas/WASD para virar, espaço para turbo. Celular: toque ou deslize o dedo na tela para virar com alta sensibilidade. Morreu, está eliminado: não volta mais nesta partida. São 20 países em torneio: jogo normal, quartas, semifinal e final. Use o botão Como jogar? para ver as regras.</p><p class="mobileHint">No celular, o ranking aparece automaticamente a cada minuto para não atrapalhar a visão.</p>
+    <p class="note">PC: mouse/setas/WASD para virar, espaço para turbo. Celular: toque ou deslize o dedo na tela para virar com alta sensibilidade. Morreu, está eliminado: não volta mais nesta partida. São 20 países: jogo normal, quartas, semifinal e final. No Rápido são 6 minutos no total; no Torneio, 20. Se trocar de aplicativo, o jogo pausa sozinho e volta com contagem 3-2-1.</p><p class="mobileHint">No celular, o ranking aparece automaticamente a cada minuto para não atrapalhar a visão.</p>
   </div>
 </div>
 <div class="center hide" id="helpPanel">
@@ -208,10 +231,10 @@
     <h1>Como jogar?</h1>
     <p>O objetivo é escolher um país, sobreviver ao torneio, crescer, pontuar e chegar até a final para ser campeão da Copa do Mundo 2026.</p>
     <ol class="helpList">
-      <li><b>Jogo normal:</b> são 20 países durante 10 minutos. Os 8 melhores passam para as quartas.</li>
-      <li><b>Quartas de final:</b> 8 países durante 8 minutos. Os 4 melhores passam para a semifinal.</li>
-      <li><b>Semifinal:</b> 4 países durante 6 minutos. Os 2 melhores passam para a final.</li>
-      <li><b>Final:</b> 2 países durante 5 minutos. Quem vencer vira campeão da Copa do Mundo 2026.</li>
+      <li><b>⚡ Modo Rápido (6 minutos):</b> jogo normal 2min30 (20 países, 8 passam) • quartas 1min30 (4 passam) • semifinal 1min (2 passam) • final 1min.</li>
+      <li><b>🏆 Modo Torneio (20 minutos):</b> jogo normal 8min (20 países, 8 passam) • quartas 5min (4 passam) • semifinal 4min (2 passam) • final 3min.</li>
+      <li><b>Meta na tela:</b> durante a partida aparece sua posição (ex.: 3º/8) e a meta da fase (ex.: fique no Top 4). O minimapa no canto mostra você em verde, os rivais e a bola branca.</li>
+      <li><b>Pausa automática:</b> trocou de aplicativo ou aba, o jogo pausa sozinho. Ao voltar, contagem 3-2-1 e continua de onde parou.</li>
       <li><b>Controle:</b> no celular, toque ou deslize o dedo na direção desejada. No PC, use mouse, setas ou WASD.</li>
     </ol>
     <div class="specialLegend">
@@ -245,7 +268,7 @@
     </div>
     <div class="stat"><b id="winnerName">-</b><span>Vencedor da partida</span></div>
     <div class="finalRankBox"><h3>🏆 Placar final do torneio</h3><ol id="finalRankList"></ol></div>
-    <div class="row"><button class="primary" id="restartBtn">JOGAR NOVAMENTE</button><button class="secondary" id="backMenuBtn">MENU PRINCIPAL</button></div>
+    <div class="row"><button class="primary" id="restartBtn">JOGAR NOVAMENTE</button><button class="secondary" id="shareBtn">📤 COMPARTILHAR RESULTADO</button><button class="secondary" id="backMenuBtn">MENU PRINCIPAL</button></div>
   </div>
 </div>
 <div class="toast" id="toast">Mensagem</div>
@@ -257,9 +280,10 @@ const $=id=>document.getElementById(id);
 const scoreEl=$('score'),infoEl=$('info'),leaderEl=$('leader'),menu=$('menu'),gameOver=$('gameOver'),shop=$('shop'),helpPanel=$('helpPanel');
 const startBtn=$('startBtn'),restartBtn=$('restartBtn'),pauseBtn=$('pauseBtn'),spectatorExitBtn=$('spectatorExitBtn'),controlPosBtn=$('controlPosBtn'),openShopBtn=$('openShopBtn'),closeShopBtn=$('closeShopBtn'),shopPlayBtn=$('shopPlayBtn'),soundBtn=$('soundBtn'),backMenuBtn=$('backMenuBtn'),resetRecordBtn=$('resetRecordBtn'),helpBtn=$('helpBtn'),closeHelpBtn=$('closeHelpBtn'),audioFileInput=$('audioFileInput'),removeAudioBtn=$('removeAudioBtn'),audioUploadBtn=$('audioUploadBtn');
 const bestStat=$('bestStat'),lastRecordStat=$('lastRecordStat'),prevBestStat=$('prevBestStat'),finalScore=$('finalScore'),finalLen=$('finalLen'),deathText=$('deathText'),finalRank=$('finalRank'),earnedCoins=$('earnedCoins'),winnerName=$('winnerName'),finalRankList=$('finalRankList');
-const coinsHud=$('coinsHud'),coinsStat=$('coinsStat'),shopCoins=$('shopCoins'),skinGrid=$('skinGrid'),toast=$('toast'),deathFeed=$('deathFeed');
+const coinsHud=$('coinsHud'),coinsStat=$('coinsStat'),shopCoins=$('shopCoins'),skinGrid=$('skinGrid'),toast=$('toast'),deathFeed=$('deathFeed'),shareBtn=$('shareBtn'),modeGrid=$('modeGrid'),diffGrid=$('diffGrid');
 const joy=$('joy'),knob=$('knob'),playerCountrySelect=$('playerCountrySelect'),controls=document.querySelector('.controls');
 let W=0,H=0,DPR=1,last=0,playing=false,paused=false,boosting=false,finalRankValue=1,spectating=false,playerDeathReason='',matchWinner=null;
+let autoPaused=false,resumeCountdownEnd=0,lastResult=null;
 let stageIndex=0,eliminatedArchive=[],whiteBallSpawned=false,whiteBallConsumed=false,specialSpawnTimer=0;
 let camera={x:0,y:0,zoom:1};
 let player,snakes=[],foods=[],particles=[],screenFx=[],specialItems=[],score=0;
@@ -277,12 +301,30 @@ const controlPosNames={left:'ESQUERDA',right:'DIREITA',center:'CENTRO','top-left
 const WORLD=11000,FOOD_COUNT=1500,MIN_FOOD=1300,AI_COUNT=19,TAU=Math.PI*2;
 const RANK_MOBILE_INTERVAL=30,RANK_MOBILE_DURATION=5;
 const AI_CONFIG={base:0.58,max:1.42,aggression:1.12,surround:1.18,trap:1.05,reaction:1.18,risk:0.58,huntRange:1.12,cutOff:1.16,avoidance:1.0,boost:1.08};
-const STAGES=[
- {id:'normal',name:'JOGO NORMAL',seconds:8*60,qualify:8,safe:300,endRadius:260},
- {id:'quartas',name:'QUARTAS DE FINAL',seconds:5*60,qualify:4,safe:0,endRadius:230},
- {id:'semi',name:'SEMIFINAL',seconds:4*60,qualify:2,safe:0,endRadius:210},
- {id:'final',name:'FINAL',seconds:3*60,qualify:1,safe:0,endRadius:190}
-];
+let gameMode=['rapido','torneio'].includes(localStorage.getItem('wv_snake_mode'))?localStorage.getItem('wv_snake_mode'):'rapido';
+let difficulty=['facil','normal','dificil'].includes(localStorage.getItem('wv_snake_difficulty'))?localStorage.getItem('wv_snake_difficulty'):'normal';
+const DIFFICULTY={
+ facil:{label:'Fácil',speed:.86,turn:.85,power:.68,aggression:.5},
+ normal:{label:'Normal',speed:1,turn:1,power:1,aggression:1},
+ dificil:{label:'Difícil',speed:1.13,turn:1.12,power:1.28,aggression:1.4}
+};
+function diffCfg(){return DIFFICULTY[difficulty]||DIFFICULTY.normal}
+const STAGE_SETS={
+ torneio:[
+  {id:'normal',name:'JOGO NORMAL',seconds:8*60,qualify:8,safe:300,endRadius:260},
+  {id:'quartas',name:'QUARTAS DE FINAL',seconds:5*60,qualify:4,safe:0,endRadius:230},
+  {id:'semi',name:'SEMIFINAL',seconds:4*60,qualify:2,safe:0,endRadius:210},
+  {id:'final',name:'FINAL',seconds:3*60,qualify:1,safe:0,endRadius:190}
+ ],
+ rapido:[
+  {id:'normal',name:'JOGO NORMAL',seconds:150,qualify:8,safe:60,endRadius:260},
+  {id:'quartas',name:'QUARTAS DE FINAL',seconds:90,qualify:4,safe:0,endRadius:230},
+  {id:'semi',name:'SEMIFINAL',seconds:60,qualify:2,safe:0,endRadius:210},
+  {id:'final',name:'FINAL',seconds:60,qualify:1,safe:0,endRadius:190}
+ ]
+};
+function stages(){return STAGE_SETS[gameMode]||STAGE_SETS.torneio}
+function modeLabel(){return gameMode==='rapido'?'Rápido':'Torneio'}
 const WALL_STEP=60, START_RADIUS=WORLD/2-350, END_RADIUS=260;
 let matchTime=0, arenaRadius=START_RADIUS, champion=false, wallPulse=0, celebrationUntil=0, lastFxTime=performance.now();
 let matchStartClock=0, pauseStartClock=0, totalPausedMs=0;
@@ -391,12 +433,12 @@ function mainColor(s){return getSkin(s.skinId).colors[0]||'#38ef7d'}
 function randomPoint(radius=arenaRadius-280){const a=rand(0,TAU),r=Math.sqrt(Math.random())*Math.max(80,radius);return{x:Math.cos(a)*r,y:Math.sin(a)*r}}
 function makeSnake(name,isPlayer=false,skinId=null){
  const pos=isPlayer?{x:0,y:0}:randomPoint(START_RADIUS*.82),x=pos.x,y=pos.y,len=isPlayer?36:rand(30,96),angle=rand(0,TAU);
- const s={name,isPlayer,x,y,angle,target:angle,speed:isPlayer?176:rand(132,188),turn:isPlayer?5.35:rand(3.0,4.75),radius:isPlayer?13:rand(10,15),wanted:len,body:[],alive:true,skinId:skinId||(isPlayer?selectedSkin:aiSkinIds[(Math.random()*aiSkinIds.length)|0]),score:0,aiTimer:0,boostEnergy:100,glow:0,temper:rand(.9,1.35),danger:0,kills:0};
+ const s={name,isPlayer,x,y,angle,target:angle,speed:isPlayer?176:rand(132,188)*diffCfg().speed,turn:isPlayer?5.35:rand(3.0,4.75)*diffCfg().turn,radius:isPlayer?13:rand(10,15),wanted:len,body:[],alive:true,skinId:skinId||(isPlayer?selectedSkin:aiSkinIds[(Math.random()*aiSkinIds.length)|0]),score:0,aiTimer:0,boostEnergy:100,glow:0,temper:rand(.9,1.35),danger:0,kills:0};
  for(let i=0;i<len;i++)s.body.push({x:x-Math.cos(angle)*i*10,y:y-Math.sin(angle)*i*10});return s;
 }
 function spawnFood(n=1,around=null){for(let i=0;i<n;i++){let x,y;if(around){x=around.x+rand(-560,560);y=around.y+rand(-560,560);if(Math.hypot(x,y)>arenaRadius-90){const p=randomPoint(arenaRadius-120);x=p.x;y=p.y}}else{const p=randomPoint(arenaRadius-110);x=p.x;y=p.y}foods.push({x,y,r:rand(3.2,8.2),v:rand(.6,1.6),h:rand(0,360),value:1})}}
 function spawnSpecialItem(type=null){const p=randomPoint(arenaRadius-180);const t=type||(Math.random()<.53?'triangle':'x');const item={type:t,x:p.x,y:p.y,life:t==='white'?9999:rand(10,17),pulse:rand(0,TAU),r:t==='white'?24:18};specialItems.push(item)}
-function maybeSpawnSpecialItems(dt){if(!playing||paused)return;specialSpawnTimer-=dt;if(specialSpawnTimer<=0){specialSpawnTimer=rand(7,13);if(specialItems.filter(i=>i.type!=='white').length<3)spawnSpecialItem()}if(!whiteBallSpawned&&!whiteBallConsumed&&matchTime>rand(45,120)){whiteBallSpawned=true;spawnSpecialItem('white')}}
+function maybeSpawnSpecialItems(dt){if(!playing||paused)return;specialSpawnTimer-=dt;if(specialSpawnTimer<=0){specialSpawnTimer=rand(7,13);if(specialItems.filter(i=>i.type!=='white').length<3)spawnSpecialItem()}if(!whiteBallSpawned&&!whiteBallConsumed&&matchTime>stageSeconds()*.22){whiteBallSpawned=true;spawnSpecialItem('white')}}
 function rebuildSnakeBody(s,len=null){const l=Math.floor(len||s.wanted);s.body=[];for(let i=0;i<l;i++)s.body.push({x:s.x-Math.cos(s.angle)*i*10,y:s.y-Math.sin(s.angle)*i*10})}
 function resetSnakeToStart(s){const p=s.isPlayer?{x:0,y:0}:randomPoint(START_RADIUS*.65);s.x=p.x;s.y=p.y;s.angle=s.isPlayer?0:Math.atan2(-s.y,-s.x)+rand(-.65,.65);s.target=s.angle;s.score=0;s.wanted=s.isPlayer?36:rand(30,54);s.boostEnergy=100;s.danger=2.4;s.glow=1.4;rebuildSnakeBody(s);if(s.isPlayer)score=0;burst(s.x,s.y,'#ff3b61',28)}
 function applySpecialItem(s,item){if(!s||!s.alive)return;if(item.type==='triangle'){s.score=Math.max(0,Math.floor((s.score||0)*.5));s.wanted=Math.max(14,s.wanted*.5);while(s.body.length>Math.floor(s.wanted))s.body.pop();s.glow=1.1;burst(s.x,s.y,'#ffd166',26);if(s.isPlayer){score=s.score;showToast('⚠️ Triângulo: metade dos pontos e tamanho.')}}else if(item.type==='x'){resetSnakeToStart(s);if(s.isPlayer)showToast('❌ X vermelho: voltou ao início e zerou.')}else if(item.type==='white'){s.wanted=Math.max(s.wanted+12,s.wanted*2);rebuildSnakeBody(s);s.glow=2;whiteBallConsumed=true;burst(s.x,s.y,'#ffffff',70);if(s.isPlayer){score=s.score;showToast('⚪ Bola branca: tamanho dobrado!')}}}
@@ -406,7 +448,7 @@ function addConfettiWave(count=120){const colors=['#ff3b61','#ffd166','#38ef7d',
 function addFirework(x=rand(W*.15,W*.85),y=rand(H*.12,H*.48)){const colors=['#ffdf00','#22d3ee','#ff3b61','#38ef7d','#ffffff','#a78bfa'];const color=colors[(Math.random()*colors.length)|0];for(let i=0;i<64;i++){const a=i/64*TAU,sp=rand(85,280);screenFx.push({type:'spark',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rand(.85,1.55),max:1.55,r:rand(2,4.8),color})}}
 function celebrateChampion(){celebrationUntil=performance.now()+6500;addConfettiWave(180);for(let i=0;i<5;i++)setTimeout(()=>{addFirework();playTone(523.25+i*70,.18,'square',.035)},i*430)}
 function formatTime(sec){sec=Math.max(0,Math.floor(sec));const m=String(Math.floor(sec/60)).padStart(2,'0'),r=String(sec%60).padStart(2,'0');return `${m}:${r}`}
-function currentStage(){return STAGES[stageIndex]||STAGES[STAGES.length-1]}
+function currentStage(){const st=stages();return st[stageIndex]||st[st.length-1]}
 function stageSeconds(){return currentStage().seconds}
 function stageSafeSeconds(){return currentStage().safe||0}
 function stageEndRadius(){return currentStage().endRadius||END_RADIUS}
@@ -417,7 +459,7 @@ function setPaused(value){if(!playing)return;if(value&&!paused){paused=true;paus
 function applyControlPosition(){if(!controls)return;controlPos=controlPositions.includes(controlPos)?controlPos:'left';controls.classList.remove('ctrl-left','ctrl-right','ctrl-center','ctrl-top-left','ctrl-top-right');controls.classList.add('ctrl-'+controlPos);if(controlPosBtn)controlPosBtn.title='Controle: '+(controlPosNames[controlPos]||controlPos)}
 function cycleControlPosition(){const i=controlPositions.indexOf(controlPos);controlPos=controlPositions[(i+1)%controlPositions.length];localStorage.setItem('wv_snake_control_pos',controlPos);showToast('Controle: '+(controlPosNames[controlPos]||controlPos))}
 function isSafePhase(){return matchTime<stageSafeSeconds()}
-function reset(){snakes=[];eliminatedArchive=[];foods=[];particles=[];screenFx=[];specialItems=[];if(deathFeed)deathFeed.innerHTML='';score=0;paused=false;boosting=false;champion=false;spectating=false;playerDeathReason='';matchWinner=null;stageIndex=0;whiteBallSpawned=false;whiteBallConsumed=false;specialSpawnTimer=rand(5,10);resetStageClock();const chosen=getPlayerCountry();player=makeSnake(chosen.name,true,chosen.id);player.tournamentScore=0;snakes.push(player);const aiPool=getAiCountryPool();for(let i=0;i<AI_COUNT;i++){const c=aiPool[i%aiPool.length];const ai=makeSnake(c.name,false,c.id);ai.tournamentScore=0;snakes.push(ai)}spawnFood(FOOD_COUNT);camera.x=player.x;camera.y=player.y;playing=true;menu.classList.add('hide');shop.classList.add('hide');if(helpPanel)helpPanel.classList.add('hide');gameOver.classList.add('hide');if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');pauseBtn.textContent='⏸️';gameOver.classList.remove('celebration');if(musicOn)startMusic()}
+function reset(){autoPaused=false;resumeCountdownEnd=0;localStorage.setItem('wv_snake_mode',gameMode);localStorage.setItem('wv_snake_difficulty',difficulty);snakes=[];eliminatedArchive=[];foods=[];particles=[];screenFx=[];specialItems=[];if(deathFeed)deathFeed.innerHTML='';score=0;paused=false;boosting=false;champion=false;spectating=false;playerDeathReason='';matchWinner=null;stageIndex=0;whiteBallSpawned=false;whiteBallConsumed=false;specialSpawnTimer=rand(5,10);resetStageClock();const chosen=getPlayerCountry();player=makeSnake(chosen.name,true,chosen.id);player.tournamentScore=0;snakes.push(player);const aiPool=getAiCountryPool();for(let i=0;i<AI_COUNT;i++){const c=aiPool[i%aiPool.length];const ai=makeSnake(c.name,false,c.id);ai.tournamentScore=0;snakes.push(ai)}spawnFood(FOOD_COUNT);camera.x=player.x;camera.y=player.y;playing=true;menu.classList.add('hide');shop.classList.add('hide');if(helpPanel)helpPanel.classList.add('hide');gameOver.classList.add('hide');if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');pauseBtn.textContent='⏸️';gameOver.classList.remove('celebration');if(musicOn)startMusic()}
 
 function fullRanking(){
   const seen=new Set(),all=[];
@@ -437,8 +479,8 @@ function makeStageSnake(base){
 function advanceStage(reason){
   if(!playing)return;
   const stage=currentStage();
-  if(stageIndex>=STAGES.length-1){resolveTimeWinner();return}
-  const next=STAGES[stageIndex+1];
+  if(stageIndex>=stages().length-1){resolveTimeWinner();return}
+  const next=stages()[stageIndex+1];
   const qualifiers=stageRanking().slice(0,stage.qualify);
   const qset=new Set(qualifiers);
   for(const s of snakes){
@@ -458,6 +500,23 @@ function advanceStage(reason){
   if(focus){camera.x=focus.x;camera.y=focus.y}
   showToast(`🏁 ${next.name}: ${snakes.length} classificados`);
 }
+function resolveTimeWinner(){
+  if(!playing)return;
+  if(stageIndex<stages().length-1){advanceStage('Tempo da fase encerrado.');return}
+  matchWinner=getCurrentWinner();
+  if(player&&player.alive&&matchWinner===player)winGame();
+  else finishMatch('Final encerrada pelo tempo.',false);
+}
+function playerRankInfo(){
+  const live=liveSnakes().sort((a,b)=>powerScore(b)-powerScore(a));
+  const rank=player?live.indexOf(player)+1:0;
+  return {live,rank,total:live.length};
+}
+function stageGoalText(){
+  const stage=currentStage();
+  if(stageIndex>=stages().length-1)return 'Meta: vencer a final 🏆';
+  return `Meta: fique no Top ${stage.qualify}`;
+}
 function getCurrentWinner(){
   const live=liveSnakes().sort((a,b)=>powerScore(b)-powerScore(a));
   return live[0]||fullRanking()[0]||null;
@@ -468,7 +527,7 @@ function renderFinalRanking(winner){
   if(finalRankList)finalRankList.innerHTML=ranked.slice(0,10).map((s,i)=>`<li class="${s===winner?'winner ':''}${s.isPlayer?'me':''}">${i+1}º ${s.name} — ${Math.floor(totalPower(s))}${s.alive?' • vivo':' • eliminado'}</li>`).join('');
   return ranked;
 }
-function finishMatch(reason,isChampion=false){if(!playing)return;playing=false;champion=isChampion;matchWinner=matchWinner||getCurrentWinner();lastRecord=score;localStorage.setItem('wv_snake_last_record',lastRecord);if(score>best){prevBest=best;best=score;localStorage.setItem('wv_snake_prev_best',prevBest);localStorage.setItem('wv_snake_best',best);showToast('🏆 Novo recorde!')}else{localStorage.setItem('wv_snake_best',best);localStorage.setItem('wv_snake_prev_best',prevBest)}const earned=Math.max(isChampion?150:5,Math.floor(score/45)+Math.floor((player?player.wanted:0)/14)+(isChampion?250:0));coins+=earned;saveStore();updateStoreNumbers();const ranked=renderFinalRanking(matchWinner);const playerRank=player?ranked.indexOf(player)+1:0;finalRankValue=playerRank||finalRankValue;finalScore.textContent=score;finalLen.textContent=Math.floor(player?player.wanted:0);earnedCoins.textContent=earned;finalRank.textContent=isChampion?'1 🏆':(finalRankValue||'-');const winnerTxt=matchWinner?` Vencedor: ${matchWinner.name}.`:'';deathText.textContent=isChampion?'🏆 Você foi o campeão da Copa do Mundo 2026.':(reason||playerDeathReason||'Partida encerrada.')+winnerTxt;gameOver.classList.toggle('celebration',!!isChampion);if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');gameOver.classList.remove('hide');if(isChampion)celebrateChampion();renderShop()}
+function finishMatch(reason,isChampion=false){if(!playing)return;playing=false;champion=isChampion;matchWinner=matchWinner||getCurrentWinner();lastRecord=score;localStorage.setItem('wv_snake_last_record',lastRecord);if(score>best){prevBest=best;best=score;localStorage.setItem('wv_snake_prev_best',prevBest);localStorage.setItem('wv_snake_best',best);showToast('🏆 Novo recorde!')}else{localStorage.setItem('wv_snake_best',best);localStorage.setItem('wv_snake_prev_best',prevBest)}const earned=Math.max(isChampion?150:5,Math.floor(score/45)+Math.floor((player?player.wanted:0)/14)+(isChampion?250:0));coins+=earned;saveStore();updateStoreNumbers();const ranked=renderFinalRanking(matchWinner);const playerRank=player?ranked.indexOf(player)+1:0;finalRankValue=playerRank||finalRankValue;finalScore.textContent=score;finalLen.textContent=Math.floor(player?player.wanted:0);earnedCoins.textContent=earned;finalRank.textContent=isChampion?'1 🏆':(finalRankValue||'-');const winnerTxt=matchWinner?` Vencedor: ${matchWinner.name}.`:'';deathText.textContent=isChampion?'🏆 Você foi o campeão da Copa do Mundo 2026.':(reason||playerDeathReason||'Partida encerrada.')+winnerTxt;lastResult={country:playerName,countryId:playerCountryId,rank:isChampion?1:(finalRankValue||0),score,size:Math.floor(player?player.wanted:0),best,earned,champion:!!isChampion,mode:modeLabel(),difficulty:diffCfg().label,winner:matchWinner?matchWinner.name:''};gameOver.classList.toggle('celebration',!!isChampion);if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');gameOver.classList.remove('hide');if(isChampion)celebrateChampion();renderShop()}
 function endGame(reason){spectating=true;playerDeathReason=reason||'Você foi eliminado.';showToast('Você foi eliminado. Acompanhe até sair o campeão.')}
 function winGame(){if(!player||!player.alive||champion)return;matchWinner=player;burst(player.x,player.y,mainColor(player),90);finishMatch('Você foi o campeão da Copa do Mundo 2026',true)}
 function outsideArena(s){return Math.hypot(s.x,s.y)>arenaRadius-s.radius}
@@ -483,14 +542,14 @@ function dangerAngleAdvanced(s,range=190,includeSelf=true){let vx=0,vy=0,hit=fal
 function predictedDanger(s,ang,look=175){const nx=s.x+Math.cos(ang)*look,ny=s.y+Math.sin(ang)*look;if(Math.hypot(nx,ny)>arenaRadius-s.radius-95)return 9999;let min=9999;for(const o of snakes){if(!o.alive)continue;const step=o===s?4:5,start=o===s?18:6;for(let i=start;i<o.body.length;i+=step){const p=o.body[i],d=dist(nx,ny,p.x,p.y);if(d<min)min=d}}return min}
 function chooseSafeAngle(s,base){let best=base,bestScore=-999999;const rivals=liveSnakes().filter(o=>o!==s);const food=nearestFood(s,950);for(let k=-7;k<=7;k++){const ang=base+k*.22;const safe=predictedDanger(s,ang,210);let val=safe*8-Math.abs(k)*7;const wx=s.x+Math.cos(ang)*260,wy=s.y+Math.sin(ang)*260;val-=Math.max(0,Math.hypot(wx,wy)-arenaRadius+260)*8;if(food)val-=dist(wx,wy,food.x,food.y)*.04;for(const r of rivals){const da=Math.abs(angleDiff(ang,Math.atan2(r.y-s.y,r.x-s.x)));if(dist(s.x,s.y,r.x,r.y)<620)val+=(da<.55?-170:35)}if(val>bestScore){bestScore=val;best=ang}}return best}
 function aiSkill(){const total=Math.max(1,stageSeconds()-stageSafeSeconds());return clamp((matchTime-stageSafeSeconds())/total,0,1)}
-function aiPower(){const t=aiSkill();return clamp(AI_CONFIG.base+(AI_CONFIG.max-AI_CONFIG.base)*t,0.15,2.5)}
+function aiPower(){const t=aiSkill();return clamp((AI_CONFIG.base+(AI_CONFIG.max-AI_CONFIG.base)*t)*diffCfg().power,0.1,2.8)}
 function huntTargetFor(s,range){
   let best=null,bestVal=-999999;const skill=aiSkill(),power=aiPower();
   for(const o of snakes){
     if(!o.alive||o===s)continue;
     const d=dist(s.x,s.y,o.x,o.y);if(d>range)continue;
     const sizeAdv=s.wanted-o.wanted;
-    const smaller=o.wanted<s.wanted*(1.02+skill*.25*AI_CONFIG.aggression);
+    const smaller=o.wanted<s.wanted*(1.02+skill*.25*AI_CONFIG.aggression*diffCfg().aggression);
     const wounded=o.wanted<50+skill*25;
     const nearWall=Math.max(0,(arenaRadius-Math.hypot(o.x,o.y))/arenaRadius);
     const targetBonus=(o.isPlayer?28:0)+(wounded?110:0)+(smaller?280*AI_CONFIG.aggression:0);
@@ -530,7 +589,7 @@ function updateAI(s,dt){
    s.danger=Math.max(0,s.danger-dt*(1.0+power*.45));
    const food=nearestFood(s,(safe?1150:1280)+skill*860*AI_CONFIG.huntRange+(final5?560:0)+(s.wanted*3.25));
    let target=food?Math.atan2(food.y-s.y,food.x-s.x):s.target;
-   const hunt=huntTargetFor(s, safe?0:(760+skill*1120*AI_CONFIG.huntRange+(final5?560:0)));
+   const hunt=huntTargetFor(s, safe?0:(760+skill*1120*AI_CONFIG.huntRange+(final5?560:0))*diffCfg().aggression);
    if(hunt){
      const d=dist(s.x,s.y,hunt.x,hunt.y);
      const canBully=s.wanted>hunt.wanted*(1.01-skill*.08*AI_CONFIG.aggression)||final5;
@@ -576,29 +635,78 @@ function checkCollision(s){for(const o of snakes){if(!o.alive)continue;const sta
 function protectSnake(s,reason){if(!s||!s.alive)return;const p=randomPoint(START_RADIUS*.78);s.x=p.x;s.y=p.y;s.angle=Math.atan2(-s.y,-s.x)+rand(-.55,.55);s.target=s.angle;s.danger=2.2;s.boostEnergy=100;s.wanted=Math.max(28,s.wanted*.94);s.body=[];for(let i=0;i<Math.floor(s.wanted);i++)s.body.push({x:s.x-Math.cos(s.angle)*i*10,y:s.y-Math.sin(s.angle)*i*10});burst(s.x,s.y,mainColor(s),12)}
 function killSnake(s,killer){if(!s.alive)return;if(!s.isPlayer&&isSafePhase()){protectSnake(s,killer);return}s.alive=false;burst(s.x,s.y,mainColor(s),42);addDeathFeedback(s,killer);if(killer&&killer!==s)killer.kills=(killer.kills||0)+1;for(let i=0;i<s.body.length;i+=2){const p=s.body[i];if(Math.hypot(p.x,p.y)<arenaRadius-40)foods.push({x:p.x+rand(-8,8),y:p.y+rand(-8,8),r:rand(4.2,8.8),v:1,h:rand(0,360),value:1})}if(s.isPlayer)endGame(killer&&killer!==s?`Você foi eliminado pela cobrinha ${killer.name}. Mata-mata: morreu, não volta mais.`:'Você bateu no próprio corpo. Mata-mata: morreu, não volta mais.')}
 function updateArena(dt){const before=matchTime;syncMatchClock();const total=stageSeconds(),safe=stageSafeSeconds();if(matchTime>=total){arenaRadius=stageEndRadius();resolveTimeWinner();return}if(matchTime<safe){arenaRadius=START_RADIUS}else{const activeTime=matchTime-safe,activeTotal=Math.max(1,total-safe);arenaRadius=lerp(START_RADIUS,stageEndRadius(),clamp(activeTime/activeTotal,0,1));if(before<safe||Math.floor((Math.max(0,before-safe))/WALL_STEP)!==Math.floor(activeTime/WALL_STEP))wallPulse=1}wallPulse=Math.max(0,wallPulse-dt*1.7);for(let i=foods.length-1;i>=0;i--){if(Math.hypot(foods[i].x,foods[i].y)>arenaRadius-25)foods.splice(i,1)}if(foods.length<MIN_FOOD)spawnFood(Math.min(60,MIN_FOOD-foods.length));maybeSpawnSpecialItems(dt);for(let i=specialItems.length-1;i>=0;i--){const it=specialItems[i];if(it.type!=='white'){it.life-=dt;if(it.life<=0)specialItems.splice(i,1)}else if(Math.hypot(it.x,it.y)>arenaRadius-35){const p=randomPoint(arenaRadius-180);it.x=p.x;it.y=p.y}}}
-function update(dt){if(!playing||paused)return;updateArena(dt);if(!playing)return;for(const s of snakes)updateSnake(s,dt);for(const s of snakes){if(s.alive){if(outsideArena(s)){killSnake(s,{name:'parede da arena'});continue}eatFood(s);checkSpecialItems(s);const hit=checkCollision(s);if(hit)killSnake(s,hit)}}const live=snakes.filter(s=>s.alive);const stage=currentStage();if(stageIndex<STAGES.length-1&&live.length<=stage.qualify){advanceStage('Classificação por eliminação.');return}if(stageIndex>=STAGES.length-1&&live.length===1){matchWinner=live[0];if(player&&player.alive&&live[0]===player)winGame();else finishMatch('Final encerrada no mata-mata.',false);return}for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;if(p.life<=0)particles.splice(i,1)}const focus=(player&&player.alive)?player:getCurrentWinner();if(focus){camera.x=lerp(camera.x,focus.x,.09);camera.y=lerp(camera.y,focus.y,.09);camera.zoom=lerp(camera.zoom,clamp(1.14-(focus.wanted/430),.72,1.08),.03)}}
+function update(dt){if(!playing||paused)return;updateArena(dt);if(!playing)return;for(const s of snakes)updateSnake(s,dt);for(const s of snakes){if(s.alive){if(outsideArena(s)){killSnake(s,{name:'parede da arena'});continue}eatFood(s);checkSpecialItems(s);const hit=checkCollision(s);if(hit)killSnake(s,hit)}}const live=snakes.filter(s=>s.alive);const stage=currentStage();if(stageIndex<stages().length-1&&live.length<=stage.qualify){advanceStage('Classificação por eliminação.');return}if(stageIndex>=stages().length-1&&live.length===1){matchWinner=live[0];if(player&&player.alive&&live[0]===player)winGame();else finishMatch('Final encerrada no mata-mata.',false);return}for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;if(p.life<=0)particles.splice(i,1)}const focus=(player&&player.alive)?player:getCurrentWinner();if(focus){camera.x=lerp(camera.x,focus.x,.09);camera.y=lerp(camera.y,focus.y,.09);camera.zoom=lerp(camera.zoom,clamp(1.14-(focus.wanted/430),.72,1.08),.03)}}
 function worldToScreen(x,y){return{x:(x-camera.x)*camera.zoom+W/2,y:(y-camera.y)*camera.zoom+H/2}}
 function drawGrid(){ctx.save();ctx.globalAlpha=.32;ctx.strokeStyle='rgba(110,150,255,.16)';ctx.lineWidth=1;const step=90*camera.zoom,ox=(-camera.x*camera.zoom)%step,oy=(-camera.y*camera.zoom)%step;for(let x=ox;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=oy;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore()}
 function drawArenaWall(){const c=worldToScreen(0,0),r=arenaRadius*camera.zoom;ctx.save();ctx.beginPath();ctx.arc(c.x,c.y,r,0,TAU);ctx.strokeStyle=wallPulse>0?'rgba(255,59,97,.98)':'rgba(255,59,97,.72)';ctx.lineWidth=(8+wallPulse*12)*camera.zoom;ctx.shadowColor='#ff3b61';ctx.shadowBlur=22+wallPulse*28;ctx.stroke();ctx.globalAlpha=.18+wallPulse*.14;ctx.beginPath();ctx.arc(c.x,c.y,r+16*camera.zoom,0,TAU);ctx.strokeStyle='#ff3b61';ctx.lineWidth=18*camera.zoom;ctx.stroke();ctx.restore()}
 function drawMatchInfo(){
-  if(!playing||false)return;
+  if(!playing)return;
   syncMatchClock();
   const remaining=clamp(stageSeconds()-matchTime,0,stageSeconds());
+  const info=playerRankInfo();
+  const rankTxt=player&&player.alive&&info.rank>0?`${info.rank}º/${info.total}`:(spectating?'Assistindo':'-');
+  const line1=`${currentStage().name} • ⏱️ ${formatTime(remaining)}`;
+  const line2=`${rankTxt} • ${stageGoalText()}`;
   ctx.save();
-  const pos='right',offX=8;
-  const x=pos==='left'?Math.max(18,offX):pos==='right'?Math.min(W-18,W-offX):W/2+offX;
-  const y=Math.max(18,24);
-  ctx.textAlign=pos==='left'?'left':(pos==='right'?'right':'center');
-  ctx.textBaseline='middle';
   ctx.font='900 14px Arial';
-  const labelRaw='FASE';
-  const label=labelRaw==='FASE'?currentStage().name:labelRaw;
-  const txt=(label?label+' • ':'')+'⏱️ '+formatTime(remaining);
-  ctx.shadowColor='rgba(0,0,0,.78)';
-  ctx.shadowBlur=8;
-  ctx.fillStyle='rgba(255,255,255,.94)';
-  ctx.fillText(txt,x,y+1);
+  const w=Math.max(ctx.measureText(line1).width,ctx.measureText(line2).width)+24;
+  const x=10,y=Math.max(10,envTop()-14),h=52;
+  ctx.fillStyle='rgba(5,8,20,.62)';
+  ctx.strokeStyle='rgba(56,239,125,.45)';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,14);else ctx.rect(x,y,w,h);
+  ctx.fill();ctx.stroke();
+  ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=6;
+  ctx.fillStyle='rgba(255,255,255,.96)';
+  ctx.fillText(line1,x+12,y+16);
+  ctx.font='800 12.5px Arial';
+  ctx.fillStyle=player&&player.alive&&info.rank>0&&info.rank<=currentStage().qualify?'#38ef7d':'#ffd166';
+  ctx.fillText(line2,x+12,y+37);
   ctx.restore();
+}
+function drawMinimap(){
+  if(!playing||!player)return;
+  const r=W<760?46:60;
+  const cx=r+14,cy=H-r-16;
+  const scale=r/Math.max(1,arenaRadius);
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);
+  ctx.fillStyle='rgba(5,8,20,.58)';ctx.fill();
+  ctx.strokeStyle='rgba(255,59,97,.75)';ctx.lineWidth=2;ctx.stroke();
+  ctx.clip();
+  for(const item of specialItems){
+    const x=cx+item.x*scale,y=cy+item.y*scale;
+    ctx.fillStyle=item.type==='white'?'#ffffff':(item.type==='triangle'?'#ffd166':'#ff3b61');
+    ctx.beginPath();ctx.arc(x,y,item.type==='white'?5:3,0,TAU);ctx.fill();
+  }
+  for(const sn of snakes){
+    if(!sn.alive)continue;
+    const x=cx+sn.x*scale,y=cy+sn.y*scale;
+    if(sn.isPlayer){
+      ctx.fillStyle='#38ef7d';ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(x,y,5.5,0,TAU);ctx.fill();ctx.stroke();
+    }else{
+      const danger=player.alive&&sn.wanted>player.wanted;
+      ctx.fillStyle=danger?'#ff3b61':mainColor(sn);
+      ctx.beginPath();ctx.arc(x,y,danger?4:3,0,TAU);ctx.fill();
+    }
+  }
+  ctx.restore();
+  // seta na borda para a bola branca fora da tela
+  const white=specialItems.find(i=>i.type==='white');
+  if(white&&player.alive){
+    const p=worldToScreen(white.x,white.y);
+    if(p.x<30||p.x>W-30||p.y<30||p.y>H-30){
+      const ang=Math.atan2(p.y-H/2,p.x-W/2);
+      const ax=clamp(p.x,34,W-34),ay=clamp(p.y,70,H-34);
+      ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
+      ctx.fillStyle='#ffffff';ctx.shadowColor='#fff';ctx.shadowBlur=12;
+      ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-9);ctx.lineTo(-4,0);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+  }
 }
 function envTop(){return 24}
 function drawSpecialItems(){const t=performance.now()/1000;for(const item of specialItems){const p=worldToScreen(item.x,item.y);if(p.x<-70||p.x>W+70||p.y<-70||p.y>H+70)continue;const pulse=1+Math.sin(t*5+item.pulse)*.12;const r=item.r*camera.zoom*pulse;ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=24;if(item.type==='triangle'){ctx.shadowColor='#ffd166';ctx.fillStyle='#ffd166';ctx.strokeStyle='rgba(30,20,0,.85)';ctx.lineWidth=3*camera.zoom;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.92,r*.68);ctx.lineTo(-r*.92,r*.68);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(20,15,0,.9)';ctx.font=`900 ${Math.max(12,15*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*.12)}else if(item.type==='x'){ctx.shadowColor='#ff3b61';ctx.strokeStyle='#ff3b61';ctx.lineWidth=7*camera.zoom;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-r*.72,-r*.72);ctx.lineTo(r*.72,r*.72);ctx.moveTo(r*.72,-r*.72);ctx.lineTo(-r*.72,r*.72);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=2*camera.zoom;ctx.stroke()}else{ctx.shadowColor='#ffffff';ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(34,211,238,.95)';ctx.lineWidth=3*camera.zoom;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(8,13,26,.82)';ctx.font=`900 ${Math.max(10,13*camera.zoom)}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('2X',0,0)}ctx.restore()}}
@@ -609,7 +717,7 @@ function drawSnake(s){if(!s.alive||s.body.length<2)return;ctx.save();ctx.lineCap
 function drawParticles(){for(const p of particles){const q=worldToScreen(p.x,p.y);ctx.save();ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(q.x,q.y,p.r*camera.zoom,0,TAU);ctx.fill();ctx.restore()}}
 function updateAndDrawScreenFx(){const now=performance.now(),dt=Math.min(.035,(now-lastFxTime)/1000||.016);lastFxTime=now;if(now<celebrationUntil&&Math.random()<.08)addConfettiWave(10);if(now<celebrationUntil&&Math.random()<.025)addFirework();for(let i=screenFx.length-1;i>=0;i--){const p=screenFx[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.type==='confetti'?110:80)*dt;p.vx*=p.type==='spark'?.985:.998;p.vy*=p.type==='spark'?.985:1;p.rot=(p.rot||0)+(p.vr||0)*dt;if(p.life<=0||p.y>H+80){screenFx.splice(i,1);continue}ctx.save();ctx.globalAlpha=clamp(p.life/(p.max||1),0,1);ctx.fillStyle=p.color;if(p.type==='confetti'){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}else{ctx.shadowColor=p.color;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.restore()}}
 function drawVignette(){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-function render(){ctx.clearRect(0,0,W,H);drawGrid();drawArenaWall();drawFood();drawSpecialItems();for(const s of [...snakes].sort((a,b)=>a.wanted-b.wanted))drawSnake(s);drawParticles();drawVignette();drawMatchInfo();updateAndDrawScreenFx();if(paused&&playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='900 38px Arial';ctx.textAlign='center';ctx.fillText('PAUSADO',W/2,H/2)}}
+function render(){ctx.clearRect(0,0,W,H);drawGrid();drawArenaWall();drawFood();drawSpecialItems();for(const s of [...snakes].sort((a,b)=>a.wanted-b.wanted))drawSnake(s);drawParticles();drawVignette();drawMatchInfo();drawMinimap();updateAndDrawScreenFx();if(paused&&playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';if(resumeCountdownEnd>performance.now()){const n=Math.max(1,Math.ceil((resumeCountdownEnd-performance.now())/1000));ctx.font='900 84px Arial';ctx.fillText(String(n),W/2,H/2);ctx.font='800 20px Arial';ctx.fillText('Prepare-se…',W/2,H/2+64)}else{ctx.font='900 38px Arial';ctx.fillText('PAUSADO',W/2,H/2)}}}
 function updateSpectatorExitButton(){if(!spectatorExitBtn)return;const show=playing&&spectating&&player&&!player.alive;show?spectatorExitBtn.classList.remove('hide'):spectatorExitBtn.classList.add('hide')}
 function updateLeaderVisibility(){if(!leaderEl)return;const mobile=window.matchMedia&&window.matchMedia('(max-width: 760px)').matches;if(!mobile){leaderEl.classList.remove('mobile-show');return}if(!playing||paused){leaderEl.classList.remove('mobile-show');return}syncMatchClock();const sec=Math.floor(matchTime);const show=(sec<RANK_MOBILE_DURATION)||(sec%RANK_MOBILE_INTERVAL<RANK_MOBILE_DURATION)||spectating;leaderEl.classList.toggle('mobile-show',show)}
 function refreshHud(){
@@ -620,12 +728,12 @@ function refreshHud(){
   if(rank>0)finalRankValue=rank;
   scoreEl.textContent=score;
   const phase=currentStage().name;
-  infoEl.textContent=player.alive?`${phase} • Tam. ${Math.floor(player.wanted)} • Rank ${finalRankValue}`:`${phase} • Assistindo • Seu rank ${finalRankValue}`;
+  infoEl.textContent=player.alive?`${phase} • ${finalRankValue}º/${live.length} • ${stageGoalText()}`:`${phase} • Assistindo • Seu rank ${finalRankValue}`;
   leaderEl.innerHTML=activeRank.map((s,i)=>`<li class="${s.isPlayer?'me':''}">${s.name} — Tam. ${Math.floor(s.wanted)} • ${Math.floor(powerScore(s))}</li>`).join('');
   updateLeaderVisibility();
   updateSpectatorExitButton();
 }
-function loop(now){const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);render();if(playing)refreshHud();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function loop(now){if(resumeCountdownEnd&&performance.now()>=resumeCountdownEnd){resumeCountdownEnd=0;autoPaused=false;if(playing&&paused)setPaused(false)}const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);render();if(playing)refreshHud();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function setTargetFromPoint(clientX,clientY){if(!player||!player.alive)return;player.target=Math.atan2(clientY-H/2,clientX-W/2)}
 addEventListener('mousemove',e=>{if(playing)setTargetFromPoint(e.clientX,e.clientY)},{passive:true});
 let touchAim={active:false,startX:0,startY:0,lastX:0,lastY:0};
@@ -654,7 +762,7 @@ function handleJoy(e){return}
 function resetJoy(){return}
 if(joy){joy.addEventListener('pointerdown',e=>{});}
 function exitSpectatorToMenu(){playing=false;paused=false;spectating=false;champion=false;boosting=false;if(spectatorExitBtn)spectatorExitBtn.classList.add('hide');gameOver.classList.add('hide');gameOver.classList.remove('celebration');shop.classList.add('hide');if(helpPanel)helpPanel.classList.add('hide');menu.classList.remove('hide');pauseBtn.textContent='⏸️';updateStoreNumbers();showToast('Você voltou ao menu inicial.')}
-pauseBtn.onclick=()=>setPaused(!paused);if(spectatorExitBtn)spectatorExitBtn.onclick=exitSpectatorToMenu;startBtn.onclick=reset;restartBtn.onclick=reset;if(helpBtn)helpBtn.onclick=()=>{helpPanel.classList.remove('hide');menu.classList.add('hide')};if(closeHelpBtn)closeHelpBtn.onclick=()=>{helpPanel.classList.add('hide');menu.classList.remove('hide')};openShopBtn.onclick=()=>{renderShop();shop.classList.remove('hide');menu.classList.add('hide')};if(backMenuBtn)backMenuBtn.onclick=()=>{gameOver.classList.add('hide');gameOver.classList.remove('celebration');menu.classList.remove('hide')};closeShopBtn.onclick=()=>{shop.classList.add('hide');if(!playing)menu.classList.remove('hide')};shopPlayBtn.onclick=()=>{shop.classList.add('hide');reset()};if(soundBtn){soundBtn.onclick=toggleMusic;updateSoundButton();}
+pauseBtn.onclick=()=>{autoPaused=false;resumeCountdownEnd=0;setPaused(!paused)};if(spectatorExitBtn)spectatorExitBtn.onclick=exitSpectatorToMenu;startBtn.onclick=reset;restartBtn.onclick=reset;if(helpBtn)helpBtn.onclick=()=>{helpPanel.classList.remove('hide');menu.classList.add('hide')};if(closeHelpBtn)closeHelpBtn.onclick=()=>{helpPanel.classList.add('hide');menu.classList.remove('hide')};openShopBtn.onclick=()=>{renderShop();shop.classList.remove('hide');menu.classList.add('hide')};if(backMenuBtn)backMenuBtn.onclick=()=>{gameOver.classList.add('hide');gameOver.classList.remove('celebration');menu.classList.remove('hide')};closeShopBtn.onclick=()=>{shop.classList.add('hide');if(!playing)menu.classList.remove('hide')};shopPlayBtn.onclick=()=>{shop.classList.add('hide');reset()};if(soundBtn){soundBtn.onclick=toggleMusic;updateSoundButton();}
 if(audioFileInput)audioFileInput.onchange=e=>{const f=e.target.files&&e.target.files[0];loadCustomAudioFile(f);audioFileInput.value=''};
 if(removeAudioBtn)removeAudioBtn.onclick=clearCustomAudio;
 if(CUSTOM_AUDIO_SRC){customAudioUrl=CUSTOM_AUDIO_SRC;customAudioName=CUSTOM_AUDIO_NAME||'Áudio do jogo';updateSoundButton();}
@@ -662,6 +770,83 @@ function drawSkinPreview(c,skin){const cctx=c.getContext('2d');const w=c.width=c
 function renderShop(){updateStoreNumbers();skinGrid.innerHTML='';skinDefs.forEach(skin=>{const isOwned=owned.includes(skin.id),selected=selectedSkin===skin.id;const div=document.createElement('div');div.className='skin '+(selected?'selected ':'')+(isOwned?'':'locked');div.innerHTML=`${!isOwned?`<span class="price">🪙 ${skin.price}</span>`:''}<canvas class="skinCanvas"></canvas><b>${skin.name}</b><small>${isOwned?(selected?'Selecionada':'Toque para usar'):'Toque para comprar'}</small>`;div.onclick=()=>{if(!owned.includes(skin.id)){if(coins<skin.price){showToast('Moedas insuficientes. Jogue mais para liberar.');return}coins-=skin.price;owned.push(skin.id);showToast('Skin liberada!')}selectedSkin=skin.id;saveStore();renderShop()};skinGrid.appendChild(div);drawSkinPreview(div.querySelector('canvas'),skin)})}
 if(playerCountrySelect){playerCountrySelect.addEventListener('change',()=>{getPlayerCountry();renderShop();showToast('País selecionado: '+playerName);});setupCountrySelect();}
 if(resetRecordBtn){resetRecordBtn.onclick=()=>{if(!confirm('Zerar recorde salvo? As moedas e skins serão mantidas.'))return;prevBest=best;best=0;lastRecord=0;localStorage.setItem('wv_snake_prev_best',prevBest);localStorage.setItem('wv_snake_best',best);localStorage.setItem('wv_snake_last_record',lastRecord);updateStoreNumbers();showToast('Recorde zerado. Moedas e skins mantidas.')}}
+function setupChoiceButtons(){
+  if(modeGrid){
+    modeGrid.querySelectorAll('[data-mode]').forEach(btn=>{
+      btn.classList.toggle('selected',btn.dataset.mode===gameMode);
+      btn.onclick=()=>{gameMode=btn.dataset.mode;localStorage.setItem('wv_snake_mode',gameMode);setupChoiceButtons();showToast(gameMode==='rapido'?'⚡ Modo Rápido: 6 minutos':'🏆 Modo Torneio: 20 minutos')};
+    });
+  }
+  if(diffGrid){
+    diffGrid.querySelectorAll('[data-diff]').forEach(btn=>{
+      btn.classList.toggle('selected',btn.dataset.diff===difficulty);
+      btn.onclick=()=>{difficulty=btn.dataset.diff;localStorage.setItem('wv_snake_difficulty',difficulty);setupChoiceButtons();showToast('Dificuldade: '+diffCfg().label)};
+    });
+  }
+}
+setupChoiceButtons();
+// Pausa automática ao trocar de app/aba; volta com contagem 3-2-1
+document.addEventListener('visibilitychange',()=>{
+  if(!playing)return;
+  if(document.hidden){
+    if(!paused){autoPaused=true;resumeCountdownEnd=0;setPaused(true)}
+  }else if(autoPaused&&paused){
+    resumeCountdownEnd=performance.now()+3000;
+  }
+});
+addEventListener('pagehide',()=>{if(playing&&!paused){autoPaused=true;setPaused(true)}});
+function shareResultText(){
+  const r=lastResult||{country:playerName,rank:finalRankValue,score,size:Math.floor(player?player.wanted:0),best,champion,mode:modeLabel(),difficulty:diffCfg().label};
+  const flag=flagEmoji[r.countryId]||'🐍';
+  return `${r.champion?'🏆 CAMPEÃO!':'🐍 WV Snake Copa 2026'}\n${flag} ${r.country} • ${r.rank}º lugar • ${r.score} pontos • tamanho ${r.size}\nModo ${r.mode} • ${r.difficulty} • Recorde ${r.best}\nJogue também: https://wvdesenvolvedor.github.io/WV_Snake/`;
+}
+function makeResultImage(){
+  const c=document.createElement('canvas');c.width=1080;c.height=1080;
+  const g=c.getContext('2d');
+  const grad=g.createLinearGradient(0,0,1080,1080);
+  grad.addColorStop(0,'#050814');grad.addColorStop(.55,'#0b2a4a');grad.addColorStop(1,'#063d24');
+  g.fillStyle=grad;g.fillRect(0,0,1080,1080);
+  g.strokeStyle='rgba(56,239,125,.5)';g.lineWidth=6;g.strokeRect(36,36,1008,1008);
+  const r=lastResult||{country:playerName,countryId:playerCountryId,rank:finalRankValue,score,size:0,best,champion,mode:modeLabel(),difficulty:diffCfg().label};
+  g.textAlign='center';
+  g.fillStyle='#38ef7d';g.font='900 54px Arial';g.fillText('WV SNAKE',540,150);
+  g.fillStyle='#ffd166';g.font='900 64px Arial';g.fillText('COPA 2026',540,228);
+  g.font='120px Arial';g.fillText(flagEmoji[r.countryId]||'🐍',540,400);
+  g.fillStyle='#ffffff';g.font='900 72px Arial';g.fillText(r.country,540,500);
+  g.fillStyle=r.champion?'#ffd166':'#ffffff';g.font='900 92px Arial';
+  g.fillText(r.champion?'🏆 CAMPEÃO':r.rank+'º LUGAR',540,630);
+  g.fillStyle='#dce8ff';g.font='800 52px Arial';
+  g.fillText(r.score+' pontos • tamanho '+r.size,540,730);
+  g.font='700 42px Arial';g.fillStyle='#9fb0d1';
+  g.fillText('Modo '+r.mode+' • '+r.difficulty+' • Recorde '+r.best,540,810);
+  g.fillStyle='#38ef7d';g.font='800 40px Arial';
+  g.fillText('wvdesenvolvedor.github.io/WV_Snake',540,950);
+  return c;
+}
+async function shareResult(){
+  const text=shareResultText();
+  try{
+    const canvasImg=makeResultImage();
+    const blob=await new Promise(res=>canvasImg.toBlob(res,'image/png'));
+    const file=blob?new File([blob],'wv-snake-resultado.png',{type:'image/png'}):null;
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({title:'WV Snake Copa 2026',text,files:[file]});
+      return;
+    }
+    if(navigator.share){await navigator.share({title:'WV Snake Copa 2026',text});return}
+    if(blob){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='wv-snake-resultado.png';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
+    showToast('📤 Imagem baixada e texto copiado!');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);showToast('📤 Resultado copiado!')}}catch(_){showToast('Não consegui compartilhar agora.')}
+  }
+}
+if(shareBtn)shareBtn.onclick=shareResult;
 renderShop();updateSoundButton();
 })();
 </script>
