@@ -1648,7 +1648,7 @@ function onlineHud(){
  const el=$('onlineHud');if(!el)return;
  if(!online.active){el.classList.remove('on');return}
  el.classList.add('on');
- const _bots=snakes.filter(o=>!o.isPlayer&&!o.isRemote&&!o.isPartner&&o.alive).length;el.textContent=(online.kind==='aberta'?'♾️ Sala aberta universal':'🔐 Sala '+online.room.toUpperCase())+' • '+(online.peers.size+1)+' jogador(es) de verdade'+(_bots?' + '+_bots+' robô(s) 🤖':'');
+ el.textContent=(online.kind==='aberta'?'♾️ Sala aberta universal':'🔐 Sala '+online.room.toUpperCase())+' • '+(online.peers.size+1)+' online';
 }
 let onlineBotT=0;
 function onlineSpawnBot(){
