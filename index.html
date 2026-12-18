@@ -515,9 +515,10 @@ body.online-on #partnerToggleBtn{display:none!important}
     <div class="row"><button class="primary" id="restartBtn">JOGAR NOVAMENTE</button><button class="secondary" id="shareBtn">📤 COMPARTILHAR RESULTADO</button><button class="secondary" id="backMenuBtn">MENU PRINCIPAL</button></div><div class="instaFooter"><a href="https://www.instagram.com/wv_wellingtonviana" target="_blank" rel="noopener noreferrer">📸 @wv_wellingtonviana</a></div>
   </div>
 </div>
-<div id="juCard"><div class="juBox"><img id="juLogo" alt="Salão da Ju"><h2>Salão da Ju</h2><p>Manicure e Pedicure</p>
-<p><b>📍 Galeria 14 Bis</b><br>Av. Santos Dumont, 72<br>Jardim Paulista • São José dos Campos</p>
-<a class="juWhats" href="https://wa.me/5512988847404?text=Ol%C3%A1%20Ju!%20Vim%20pelo%20jogo%20da%20cobrinha%20e%20quero%20agendar%20%F0%9F%92%85" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+<div id="juCard"><div class="juBox" id="empBox"><img id="juLogo" alt="Empresa"><h2 id="empNome">Salão da Ju</h2><p id="empTexto">Manicure e Pedicure</p>
+<p id="empExtra"><b>📍 Galeria 14 Bis</b><br>Av. Santos Dumont, 72<br>Jardim Paulista • São José dos Campos</p>
+<a class="juWhats" id="empWhats" href="https://wa.me/5512988847404?text=Ol%C3%A1%20Ju!%20Vim%20pelo%20jogo%20da%20cobrinha%20e%20quero%20agendar%20%F0%9F%92%85" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+<a class="juWhats" id="empLink" href="#" target="_blank" rel="noopener" style="display:none;background:#2563eb;margin-top:8px">🌐 Abrir link</a>
 <button class="juClose" id="juClose" type="button">Voltar pro jogo</button></div></div>
 
 
@@ -534,7 +535,7 @@ body.online-on #partnerToggleBtn{display:none!important}
 <li>🚫 Sem palavrão no nome</li>
 <li>🚫 Sem foto — só emoji na cabeça (ou 👀 padrão)</li>
 <li>🚫 Foto adulta ou de celebridade: a cobrinha morre</li>
-<li>💅 Cards do Salão da Ju aparecem na arena</li>
+<li>💼 Cards de empresas aparecem na arena (marca d'água)</li>
 <li>🙋 Sem parceiro, sem pause — cada um por si</li>
 </ul></div>
 <p id="onlineStatus"></p>
@@ -697,6 +698,7 @@ const countryOptions=[
 
 /*WV_TEMAS_BAIRROS_BRASILEIRAO*/
 const BAKED_THEMES={"bairros": [{"id": "salaoju", "name": "Salão da Ju", "emoji": "💅", "colors": ["#ec4899", "#ffffff"], "price": 0}, {"id": "jardimpaulista", "name": "Jardim Paulista", "emoji": "🏡", "colors": ["#f5c542", "#ffffff"], "price": 0}, {"id": "vilasaopedro", "name": "Vila São Pedro", "emoji": "🏠", "colors": ["#22c55e", "#ffffff"], "price": 0}, {"id": "pararangaba", "name": "Pararangaba", "emoji": "🌳", "colors": ["#3b82f6", "#ffffff"], "price": 0}, {"id": "jardimjussara", "name": "Jardim Jussara", "emoji": "🌻", "colors": ["#f97316", "#ffffff"], "price": 0}, {"id": "centro", "name": "Centro", "emoji": "🏙️", "colors": ["#a855f7", "#ffffff"], "price": 0}, {"id": "vistaverde", "name": "Vista Verde", "emoji": "🍃", "colors": ["#14b8a6", "#ffffff"], "price": 0}, {"id": "vilaema", "name": "Vila Ema", "emoji": "🌺", "colors": ["#06b6d4", "#ffffff"], "price": 0}, {"id": "montecastelo", "name": "Monte Castelo", "emoji": "🏰", "colors": ["#84cc16", "#ffffff"], "price": 0}, {"id": "jardimaugusta", "name": "Jardim Augusta", "emoji": "🌼", "colors": ["#eab308", "#7c2d12"], "price": 0}, {"id": "vilaindustrial", "name": "Vila Industrial", "emoji": "🏭", "colors": ["#64748b", "#facc15"], "price": 0}, {"id": "vilaguarani", "name": "Vila Guarani", "emoji": "🌴", "colors": ["#0ea5e9", "#ffffff"], "price": 0}, {"id": "jardimdgranja", "name": "Jardim da Granja", "emoji": "🐓", "colors": ["#16a34a", "#fef08a"], "price": 0}, {"id": "jardimuira", "name": "Jardim Uirá", "emoji": "🐦", "colors": ["#8b5cf6", "#ffffff"], "price": 0}, {"id": "jardimsouto", "name": "Jardim Souto", "emoji": "🌹", "colors": ["#dc2626", "#ffffff"], "price": 0}, {"id": "vilamaria", "name": "Vila Maria", "emoji": "💜", "colors": ["#d946ef", "#ffffff"], "price": 0}, {"id": "jardimesplanada", "name": "Jardim Esplanada", "emoji": "🌿", "colors": ["#2dd4bf", "#134e4a"], "price": 0}, {"id": "vilaadyana", "name": "Vila Adyana", "emoji": "⭐", "colors": ["#f59e0b", "#ffffff"], "price": 0}, {"id": "jardimmaringa", "name": "Jardim Maringá", "emoji": "🌱", "colors": ["#4ade80", "#14532d"], "price": 0}, {"id": "vilatesouro", "name": "Vila Tesouro", "emoji": "💎", "colors": ["#facc15", "#713f12"], "price": 0}], "brasileirao": [{"id": "flamengo", "name": "Flamengo", "sig": "FLA", "emoji": "⚽", "colors": ["#dc2626", "#000000"], "price": 0}, {"id": "palmeiras", "name": "Palmeiras", "sig": "PAL", "emoji": "⚽", "colors": ["#16a34a", "#ffffff"], "price": 0}, {"id": "corinthians", "name": "Corinthians", "sig": "COR", "emoji": "⚽", "colors": ["#ffffff", "#000000"], "price": 0}, {"id": "saopaulo", "name": "São Paulo", "sig": "SAO", "emoji": "⚽", "colors": ["#dc2626", "#ffffff", "#000000"], "price": 0}, {"id": "santos", "name": "Santos", "sig": "SAN", "emoji": "⚽", "colors": ["#ffffff", "#000000"], "price": 0}, {"id": "gremio", "name": "Grêmio", "sig": "GRE", "emoji": "⚽", "colors": ["#2563eb", "#000000", "#ffffff"], "price": 0}, {"id": "atleticomg", "name": "Atlético-MG", "sig": "CAM", "emoji": "⚽", "colors": ["#000000", "#ffffff"], "price": 0}, {"id": "cruzeiro", "name": "Cruzeiro", "sig": "CRU", "emoji": "⚽", "colors": ["#1d4ed8", "#ffffff"], "price": 0}, {"id": "fluminense", "name": "Fluminense", "sig": "FLU", "emoji": "⚽", "colors": ["#861937", "#16a34a", "#ffffff"], "price": 0}, {"id": "vasco", "name": "Vasco", "sig": "VAS", "emoji": "⚽", "colors": ["#000000", "#ffffff"], "price": 0}, {"id": "bahia", "name": "Bahia", "sig": "BAH", "emoji": "⚽", "colors": ["#2563eb", "#dc2626", "#ffffff"], "price": 0}, {"id": "vitoria", "name": "Vitória", "sig": "VIT", "emoji": "⚽", "colors": ["#dc2626", "#000000"], "price": 0}, {"id": "athletico", "name": "Athletico", "sig": "CAP", "emoji": "⚽", "colors": ["#dc2626", "#000000"], "price": 0}, {"id": "coritiba", "name": "Coritiba", "sig": "CFC", "emoji": "⚽", "colors": ["#16a34a", "#ffffff"], "price": 0}, {"id": "fortaleza", "name": "Fortaleza", "sig": "FOR", "emoji": "⚽", "colors": ["#2563eb", "#dc2626", "#ffffff"], "price": 0}, {"id": "juventude", "name": "Juventude", "sig": "JUV", "emoji": "⚽", "colors": ["#16a34a", "#ffffff"], "price": 0}, {"id": "bragantino", "name": "Bragantino", "sig": "RBB", "emoji": "⚽", "colors": ["#dc2626", "#ffffff"], "price": 0}, {"id": "mirassol", "name": "Mirassol", "sig": "MIR", "emoji": "⚽", "colors": ["#facc15", "#16a34a", "#ffffff"], "price": 0}, {"id": "novorizontino", "name": "Novorizontino", "sig": "NOV", "emoji": "⚽", "colors": ["#facc15", "#000000"], "price": 0}, {"id": "vilanova", "name": "Vila Nova", "sig": "VIL", "emoji": "⚽", "colors": ["#dc2626", "#ffffff"], "price": 0}], "neon": [{"id": "neonrosa", "name": "Neon Rosa", "emoji": "💗", "colors": ["#ff2ea6", "#7c3aed", "#22d3ee"], "price": 0}, {"id": "neonverde", "name": "Neon Verde", "emoji": "💚", "colors": ["#00ff88", "#003b2f"], "price": 0}, {"id": "neonazul", "name": "Neon Azul", "emoji": "💙", "colors": ["#00c2ff", "#001e5a", "#ffffff"], "price": 0}, {"id": "neonroxo", "name": "Neon Roxo", "emoji": "💜", "colors": ["#a855f7", "#ec4899"], "price": 0}, {"id": "neonlaranja", "name": "Neon Laranja", "emoji": "🧡", "colors": ["#ff7a00", "#ffe600", "#7c2d12"], "price": 0}, {"id": "neonamarelo", "name": "Neon Amarelo", "emoji": "💛", "colors": ["#facc15", "#111827"], "price": 0}, {"id": "neonvermelho", "name": "Neon Vermelho", "emoji": "❤️", "colors": ["#ff1744", "#ffffff"], "price": 0}, {"id": "neonciano", "name": "Neon Ciano", "emoji": "🩵", "colors": ["#22d3ee", "#0f172a", "#a5f3fc"], "price": 0}, {"id": "neonlima", "name": "Neon Lima", "emoji": "🍋‍🟩", "colors": ["#a3e635", "#365314"], "price": 0}, {"id": "neonmagenta", "name": "Neon Magenta", "emoji": "🩷", "colors": ["#e879f9", "#312e81"], "price": 0}, {"id": "neonouro", "name": "Neon Ouro", "emoji": "✨", "colors": ["#f59e0b", "#fff7cc", "#92400e"], "price": 0}, {"id": "neonarcoiris", "name": "Arco-Íris Neon", "emoji": "🌈", "colors": ["#ef4444", "#facc15", "#22c55e", "#3b82f6"], "price": 0}], "frutas": [{"id": "morango", "name": "Morango", "emoji": "🍓", "colors": ["#ef4444", "#22c55e"], "price": 0}, {"id": "banana", "name": "Banana", "emoji": "🍌", "colors": ["#facc15", "#fef9c3"], "price": 0}, {"id": "laranja", "name": "Laranja", "emoji": "🍊", "colors": ["#fb923c", "#16a34a"], "price": 0}, {"id": "uva", "name": "Uva", "emoji": "🍇", "colors": ["#7c3aed", "#22c55e", "#ede9fe"], "price": 0}, {"id": "melancia", "name": "Melancia", "emoji": "🍉", "colors": ["#16a34a", "#ef4444", "#111827"], "price": 0}, {"id": "abacaxi", "name": "Abacaxi", "emoji": "🍍", "colors": ["#facc15", "#16a34a"], "price": 0}, {"id": "manga", "name": "Manga", "emoji": "🥭", "colors": ["#f59e0b", "#ef4444"], "price": 0}, {"id": "limao", "name": "Limão", "emoji": "🍋", "colors": ["#fde047", "#84cc16"], "price": 0}, {"id": "maca", "name": "Maçã", "emoji": "🍎", "colors": ["#dc2626", "#fef2f2", "#16a34a"], "price": 0}, {"id": "pera", "name": "Pera", "emoji": "🍐", "colors": ["#a3e635", "#fef9c3"], "price": 0}, {"id": "cereja", "name": "Cereja", "emoji": "🍒", "colors": ["#be123c", "#111827"], "price": 0}, {"id": "kiwi", "name": "Kiwi", "emoji": "🥝", "colors": ["#65a30d", "#fef9c3", "#78350f"], "price": 0}]};
+const BAKED_EMPRESAS={"offline": false, "empresas": [{"id": "salaoju", "nome": "Salão da Ju", "texto": "Manicure e Pedicure • Galeria 14 Bis", "extra": "Av. Santos Dumont, 72 — Jardim Paulista, São José dos Campos", "whatsapp": "5512988847404", "link": "", "foto": "", "cor": "#ec4899", "tempo": 10, "intervalo": 4, "ativo": true, "prioridade": 1}]};
 let gameTheme=['copa','bairros','brasileirao','neon','frutas'].includes(localStorage.getItem('wv_snake_theme'))?localStorage.getItem('wv_snake_theme'):'copa';
 const THEME_EMOJIS={};
 function themeList(t){const l=(BAKED_THEMES&&BAKED_THEMES[t])||[];return Array.isArray(l)?l:[]}
@@ -908,14 +910,26 @@ function consumeShield(s,killer){
 }
 /* cartão Salão da Ju */
 let juWasPaused=false;
-function openJuCard(){
- const card=$('juCard');if(!card||card.classList.contains('open'))return;
- const face=FACE_SKINS['salaoju'];const img=$('juLogo');
- if(img&&face&&face.img&&face.img.src)img.src=face.img.src;
+function empContar(emp,tipo){try{if(!emp||!emp.id)return;const k='emp-'+String(emp.id).replace(/[^a-z0-9-]/gi,'').slice(0,32)+'-'+tipo;fetch('https://abacus.jasoncameron.dev/hit/'+WV_CONTADOR_NS+'/'+k,{keepalive:true}).catch(()=>{})}catch(e){}}
+function openEmpresaCard(emp){
+ const card=$('juCard');if(!card||card.classList.contains('open')||!emp)return;
+ const box=$('empBox'),img=$('juLogo');
+ if(box)box.style.borderColor=emp.cor||'#ec4899';
+ if($('empNome'))$('empNome').textContent=emp.nome||'Empresa';
+ if($('empTexto'))$('empTexto').textContent=emp.texto||'';
+ const extra=$('empExtra');if(extra){extra.textContent=emp.extra||'';extra.style.display=emp.extra?'':'none'}
+ if(img){let src=emp.foto||'';if(!src&&emp.id==='salaoju'){const f=FACE_SKINS['salaoju'];if(f&&f.img)src=f.img.src}img.src=src||'';img.style.display=src?'':'none';img.style.borderRadius='18px';img.style.maxWidth='320px';img.style.width='100%'}
+ const wa=$('empWhats');if(wa){const num=String(emp.whatsapp||'').replace(/\D/g,'');if(num){wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Olá! Vim pelo jogo WV Snake 🐍');wa.style.display=''}else wa.style.display='none'}
+ const lk=$('empLink');if(lk){if(emp.link&&/^https?:\/\//.test(emp.link)){lk.href=emp.link;lk.style.display=''}else lk.style.display='none'}
  juWasPaused=paused;
  const _online=typeof online!=='undefined'&&online.active;
- if(playing&&!paused&&!_online)setPaused(true); // online: cartao por cima, partida continua
+ if(playing&&!paused&&!_online)setPaused(true);
  card.classList.add('open');
+ empContar(emp,'tap');
+}
+function openJuCard(){
+ const lista=(typeof empresasAtivas==='function')?empresasAtivas():[];
+ openEmpresaCard(lista.find(e=>e.id==='salaoju')||{id:'salaoju',nome:'Salão da Ju',texto:'Manicure e Pedicure • Galeria 14 Bis',extra:'Av. Santos Dumont, 72 — Jardim Paulista, São José dos Campos',whatsapp:'5512988847404',cor:'#ec4899'});
 }
 function closeJuCard(){
  const card=$('juCard');if(card)card.classList.remove('open');
@@ -2125,10 +2139,10 @@ syncThemeButtons();
 const juCloseBtn=$('juClose');if(juCloseBtn)juCloseBtn.onclick=closeJuCard;
 addEventListener('click',e=>{
  const _online=typeof online!=='undefined'&&online.active;
- if(!playing||(gameTheme!=='bairros'&&!_online))return;
+ if(!playing||(gameTheme!=='bairros'&&!_online&&!(typeof BAKED_EMPRESAS!=='undefined'&&BAKED_EMPRESAS.offline)))return;
  const card=$('juCard');if(card&&card.classList.contains('open'))return;
  if(e.target.closest&&e.target.closest('.btn,#turboBonusBtn,.hud,#juCard,#desejaSair,#morteBox,button,a'))return;
- if(_online&&juCardNaTela(e.clientX,e.clientY)){openJuCard();return}
+ const _emp=(typeof empCardNaTela==='function')?empCardNaTela(e.clientX,e.clientY):null;if(_emp){openEmpresaCard(_emp);return}
  const jus=snakes.filter(x=>x.alive&&(x.skinId==='salaoju'||x.baseSkinId==='salaoju'));
  for(const ju of jus){
   for(let i=0;i<ju.body.length;i+=2){
@@ -2250,28 +2264,57 @@ function updateOwnerTexts(){
 }
 updateOwnerTexts();
 renderShop();updateSoundButton();
-/*WV_CARDS_JU_ONLINE — cardzinhos do Salao da Ju espalhados no online (aprovado
-   pelo Wellington na previa): aparecem com brilho perto de onde ha mais cobras,
-   ficam 8-12s, somem desvanecendo e renascem em outro lugar. Quanto mais
-   gente online, mais cards (teto 5). Tocar abre o cartao completo/WhatsApp
-   sem pausar e sem virar a direcao da cobra. So online; portal nao tem. */
-let juCards=[],_juCardProximo=0;
-function juCardAlvo(){
+/*WV_CARDS_EMPRESAS — cards de empresas estilo marca d'agua (Painel PRO).
+   Semitransparentes, aparecem perto da concentracao de cobras, ficam o
+   tempo configurado, somem desvanecendo e renascem em outro lugar, em
+   rodizio entre as empresas ativas (prioridade = peso). Tocar abre o
+   cartao completo (WhatsApp/link) sem pausar. Padrao: so online; offline
+   liga no Painel PRO. Portal: lista vazia, sem cards. */
+function empresasAtivas(){
+ try{
+  const l=(BAKED_EMPRESAS&&Array.isArray(BAKED_EMPRESAS.empresas))?BAKED_EMPRESAS.empresas:[];
+  return l.filter(e=>e&&e.ativo!==false&&e.nome).map(e=>({id:String(e.id||'empresa'),nome:String(e.nome),texto:String(e.texto||''),extra:String(e.extra||''),whatsapp:String(e.whatsapp||''),link:String(e.link||''),foto:(typeof e.foto==='string'&&e.foto.startsWith('data:image/'))?e.foto:'',cor:/^#[0-9a-f]{6}$/i.test(e.cor||'')?e.cor:'#22c55e',tempo:Math.min(30,Math.max(3,Number(e.tempo)||10)),intervalo:Math.min(60,Math.max(1,Number(e.intervalo)||4)),prioridade:Math.min(10,Math.max(1,Number(e.prioridade)||1))}));
+ }catch(err){return[]}
+}
+function empCardsPermitido(){
+ if(!playing||!empresasAtivas().length)return false;
+ if(typeof online!=='undefined'&&online.active)return true;
+ return !!(typeof BAKED_EMPRESAS!=='undefined'&&BAKED_EMPRESAS.offline);
+}
+let empCards=[],_empProximo=0,_empRodizio=[];
+const _empImgs={};
+function empImg(emp){
+ if(!emp.foto)return null;
+ if(!_empImgs[emp.id]){const im=new Image();im.src=emp.foto;_empImgs[emp.id]=im}
+ const im=_empImgs[emp.id];
+ return (im.complete&&im.naturalWidth)?im:null;
+}
+function empCardAlvo(){
  const jogadores=(typeof online!=='undefined'&&online.active)?(online.peers.size+1):1;
  return Math.min(5,2+Math.floor((jogadores-1)/3));
 }
-function juCardRetangulo(c){
+function empProximaEmpresa(){
+ const ativas=empresasAtivas();if(!ativas.length)return null;
+ if(!_empRodizio.length){
+  _empRodizio=[];
+  ativas.forEach(e=>{for(let i=0;i<e.prioridade;i++)_empRodizio.push(e.id)});
+  for(let i=_empRodizio.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=_empRodizio[i];_empRodizio[i]=_empRodizio[j];_empRodizio[j]=t}
+ }
+ const id=_empRodizio.pop();
+ return ativas.find(e=>e.id===id)||ativas[0];
+}
+function empCardRetangulo(c){
  const w=Math.min(240,W*.62),h=w*.38,pt=worldToScreen(c.x,c.y);
  return{x:pt.x-w/2,y:pt.y-h/2,w,h};
 }
-function juCardTampaHud(r){
+function empCardTampaHud(r){
  const zonas=[{x:0,y:0,w:300,h:96},{x:W-130,y:0,w:130,h:80},{x:0,y:H-150,w:150,h:150}];
  return zonas.some(z=>r.x<z.x+z.w&&r.x+r.w>z.x&&r.y<z.y+z.h&&r.y+r.h>z.y);
 }
-function juCardNascer(agora){
+function empCardNascer(agora){
+ const emp=empProximaEmpresa();if(!emp)return false;
  const vivas=snakes.filter(x=>x.alive);
  if(!vivas.length)return false;
- // concentracao: cobra com mais vizinhas num raio de 700 vira ancora
  let ancora=vivas[0],melhor=-1;
  for(const a of vivas){
   let n=0;for(const b of vivas)if(Math.hypot(a.x-b.x,a.y-b.y)<700)n++;
@@ -2281,62 +2324,70 @@ function juCardNascer(agora){
   const ang=Math.random()*TAU,dist=140+Math.random()*320;
   let x=ancora.x+Math.cos(ang)*dist,y=ancora.y+Math.sin(ang)*dist;
   if(Math.hypot(x,y)>arenaRadius-160)continue;
-  const c={x,y,nasceu:agora,vida:8000+Math.random()*4000};
-  let r=juCardRetangulo(c);
-  // prende o card dentro da tela, longe do HUD (topo) e do minimapa (canto)
+  const c={x,y,nasceu:agora,vida:emp.tempo*1000,emp};
+  let r=empCardRetangulo(c);
   const nx=Math.max(8,Math.min(r.x,W-r.w-8)),ny=Math.max(100,Math.min(r.y,H-r.h-8));
-  c.x+=(nx-r.x)/camera.zoom;c.y+=(ny-r.y)/camera.zoom;r=juCardRetangulo(c);
-  if(juCardTampaHud(r)){c.x+=(160-r.x)/camera.zoom;r=juCardRetangulo(c);if(juCardTampaHud(r))continue}
-  if(juCards.some(o=>{const q=juCardRetangulo(o);return r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y}))continue;
-  juCards.push(c);return true;
+  c.x+=(nx-r.x)/camera.zoom;c.y+=(ny-r.y)/camera.zoom;r=empCardRetangulo(c);
+  if(empCardTampaHud(r)){c.x+=(160-r.x)/camera.zoom;r=empCardRetangulo(c);if(empCardTampaHud(r))continue}
+  if(empCards.some(o=>{const q=empCardRetangulo(o);return r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y}))continue;
+  empCards.push(c);empContar(emp,'view');return true;
  }
  return false;
 }
-function drawJuCards(){
- if(!playing||typeof online==='undefined'||!online.active){if(juCards.length)juCards=[];return}
+function drawJuCards(){ /* nome antigo mantido: render() chama assim */
+ if(!empCardsPermitido()){if(empCards.length)empCards=[];return}
  const agora=performance.now();
- juCards=juCards.filter(c=>agora-c.nasceu<c.vida);
- const jogadores=online.peers.size+1;
- if(juCards.length<juCardAlvo()&&agora>=_juCardProximo){
-  if(juCardNascer(agora))_juCardProximo=agora+Math.max(1200,3500-jogadores*180);
-  else _juCardProximo=agora+900;
+ empCards=empCards.filter(c=>agora-c.nasceu<c.vida);
+ const jogadores=(typeof online!=='undefined'&&online.active)?(online.peers.size+1):1;
+ if(empCards.length<empCardAlvo()&&agora>=_empProximo){
+  if(empCardNascer(agora)){
+   const ult=empCards[empCards.length-1];
+   _empProximo=agora+Math.max(800,(ult?ult.emp.intervalo*1000:4000)-jogadores*150);
+  }else _empProximo=agora+900;
  }
- for(const c of juCards){
-  const idade=agora-c.nasceu,resta=c.vida-idade;
-  const alfa=Math.min(1,idade/600,resta/1500);
+ for(const c of empCards){
+  const emp=c.emp,idade=agora-c.nasceu,resta=c.vida-idade;
+  const alfa=Math.min(1,idade/600,resta/1500)*0.62; /* marca d'agua */
   if(alfa<=0)continue;
-  const r=juCardRetangulo(c);
+  const r=empCardRetangulo(c);
   ctx.save();ctx.globalAlpha=alfa;
-  ctx.shadowColor='rgba(236,72,153,'+(0.55+0.3*Math.sin(agora/280))+')';ctx.shadowBlur=26;
-  ctx.fillStyle='#fff1f6';ctx.strokeStyle='#ec4899';ctx.lineWidth=3.5;
-  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,20);else ctx.rect(r.x,r.y,r.w,r.h);
-  ctx.fill();ctx.stroke();ctx.shadowBlur=0;
-  const lr=r.h*.34,lx=r.x+14+lr,ly=r.y+r.h/2;
-  const face=FACE_SKINS['salaoju'];
-  ctx.save();ctx.beginPath();ctx.arc(lx,ly,lr,0,TAU);ctx.clip();
-  if(face&&face.img&&face.img.complete&&face.img.naturalWidth)ctx.drawImage(face.img,lx-lr,ly-lr,lr*2,lr*2);
-  else{ctx.fillStyle='#ec4899';ctx.fillRect(lx-lr,ly-lr,lr*2,lr*2);ctx.fillStyle='#fff';ctx.font='900 '+Math.round(lr)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💅',lx,ly)}
+  ctx.fillStyle='rgba(255,255,255,.88)';ctx.strokeStyle=emp.cor;ctx.lineWidth=2.5;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,18);else ctx.rect(r.x,r.y,r.w,r.h);
+  ctx.fill();ctx.stroke();
+  const fw=r.w*.36,fh=r.h-16,fx=r.x+8,fy=r.y+8;
+  ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(fx,fy,fw,fh,12);else ctx.rect(fx,fy,fw,fh);ctx.clip();
+  const im=empImg(emp);
+  if(im){const esc=Math.max(fw/im.naturalWidth,fh/im.naturalHeight);const dw=im.naturalWidth*esc,dh=im.naturalHeight*esc;ctx.drawImage(im,fx+(fw-dw)/2,fy+(fh-dh)/2,dw,dh)}
+  else if(emp.id==='salaoju'&&FACE_SKINS['salaoju']&&FACE_SKINS['salaoju'].img.complete&&FACE_SKINS['salaoju'].img.naturalWidth){const f=FACE_SKINS['salaoju'].img;const esc=Math.max(fw/f.naturalWidth,fh/f.naturalHeight);ctx.drawImage(f,fx+(fw-f.naturalWidth*esc)/2,fy+(fh-f.naturalHeight*esc)/2,f.naturalWidth*esc,f.naturalHeight*esc)}
+  else{ctx.fillStyle=emp.cor;ctx.fillRect(fx,fy,fw,fh);ctx.fillStyle='#fff';ctx.font='900 '+Math.round(fh*.42)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((emp.nome||'?').trim().charAt(0).toUpperCase(),fx+fw/2,fy+fh/2)}
   ctx.restore();
-  ctx.beginPath();ctx.arc(lx,ly,lr,0,TAU);ctx.strokeStyle='#ec4899';ctx.lineWidth=3;ctx.stroke();
-  const tx=lx+lr+14;
+  const tx=fx+fw+12,tw=r.x+r.w-tx-8;
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  ctx.fillStyle='#be185d';ctx.font='900 '+Math.round(r.h*.27)+'px Arial';
-  ctx.fillText('Salão da Ju',tx,r.y+r.h*.36);
-  ctx.fillStyle='#555';ctx.font='700 '+Math.round(r.h*.17)+'px Arial';
-  ctx.fillText('Galeria 14 Bis',tx,r.y+r.h*.58);
-  const pw=r.w*.34,ph=r.h*.24,px=tx,py=r.y+r.h*.66;
-  ctx.fillStyle='#22c55e';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,ph/2);else ctx.rect(px,py,pw,ph);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='900 '+Math.round(ph*.62)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('WhatsApp',px+pw/2,py+ph/2+1);
+  ctx.fillStyle='#111827';ctx.font='900 '+Math.round(r.h*.24)+'px Arial';
+  let nome=emp.nome;while(nome.length>3&&ctx.measureText(nome).width>tw)nome=nome.slice(0,-2);
+  ctx.fillText(nome,tx,r.y+r.h*.34);
+  ctx.fillStyle='#475569';ctx.font='700 '+Math.round(r.h*.155)+'px Arial';
+  let texto=emp.texto||'';while(texto.length>3&&ctx.measureText(texto).width>tw)texto=texto.slice(0,-2);
+  if(texto)ctx.fillText(texto,tx,r.y+r.h*.56);
+  const temWhats=!!String(emp.whatsapp||'').replace(/\D/g,'');
+  const rotulo=temWhats?'💬 WhatsApp':(emp.link?'🌐 Abrir link':'💼 Toque aqui');
+  const pw=Math.min(tw,r.w*.36),ph=r.h*.24,px=tx,py=r.y+r.h*.66;
+  ctx.fillStyle=temWhats?'#22c55e':emp.cor;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,ph/2);else ctx.rect(px,py,pw,ph);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 '+Math.round(ph*.55)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(rotulo,px+pw/2,py+ph/2+1);
+  ctx.fillStyle='rgba(71,85,105,.9)';ctx.font='700 '+Math.max(8,Math.round(r.h*.11))+'px Arial';ctx.textAlign='right';
+  ctx.fillText('PUBLICIDADE',r.x+r.w-8,r.y+Math.max(11,r.h*.15));
   ctx.restore();
  }
 }
-function juCardNaTela(cx,cy){
- if(!playing||typeof online==='undefined'||!online.active)return false;
+function empCardNaTela(cx,cy){
+ if(!empCardsPermitido())return null;
  const agora=performance.now();
- return juCards.some(c=>agora-c.nasceu<c.vida-300&&(()=>{const r=juCardRetangulo(c);return cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h})());
+ const c=empCards.find(c=>agora-c.nasceu<c.vida-300&&(()=>{const r=empCardRetangulo(c);return cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h})());
+ return c?c.emp:null;
 }
-/*WV_CARDS_JU_ONLINE_END*/
+function juCardNaTela(cx,cy){return !!empCardNaTela(cx,cy)}
+/*WV_CARDS_EMPRESAS_END*/
 /*WV_MORTE — morreu: tela simples JOGAR DE NOVO | MENU, sem renascer sozinho.
    Arena continua pros outros (online) enquanto decide. Toque ligado direto
    no botao (touchend+click com trava anti-duplo), porque o toque global do
