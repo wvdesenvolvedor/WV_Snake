@@ -235,12 +235,7 @@
 #onlinePanel .codeBox{font-size:34px;font-weight:900;letter-spacing:3px;background:#fff;color:#0a1428;border-radius:16px;padding:12px;margin:10px auto;max-width:320px}
 #onlinePanel input{width:100%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:13px;font-size:16px;font-weight:800;text-align:center;outline:none}
 #onlineStatus{font-weight:900;color:#7ef0b2;min-height:22px}
-#emojiBar{position:fixed;left:8px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:none;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 16px)}
 body.online-on #pauseBtn{display:none!important}
-@media(max-width:760px){#emojiBar button{width:40px;height:40px;font-size:19px}}
-#emojiBar.on{display:flex}
-#emojiBar button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,18,36,.78);font-size:22px;cursor:pointer}
-#emojiBar button:active{transform:scale(.92)}
 #onlineHud{position:fixed;left:8px;top:max(64px,calc(env(safe-area-inset-top) + 56px));z-index:8;display:none;font-weight:900;font-size:12px;color:#bff3ff;text-shadow:0 2px 8px rgba(0,0,0,.9)}
 #onlineHud.on{display:block}
 /*WV_ONLINE_CSS_END*/
@@ -324,7 +319,7 @@ body.online-on #pauseBtn{display:none!important}
       <div>🐸 <b>Bichinhos (opcional):</b> 🪳 barata, 🦗 grilo, 🐸 sapo e 🍄 cogumelo aparecem de vez em quando — coma para crescer.</div>
       <div>🏘️ <b>Bairros:</b> mercado 🛒 cresce, posto ⛽ turbo, hospital 🏥 escudo, Salão da Ju 💅 raro, ônibus 🚌 velocidade, praça 🌳 pontos. Toque na cobrinha rosa do Salão da Ju pra ver endereço e WhatsApp.</div>
       <div>⚽ <b>Brasileirão 2027:</b> bola ⚽ cresce, troféu 🏆 raro, luva 🧤 escudo, gol 🥅 turbo, chuteira 👟 velocidade, cartão 🟨 deixa rival lento.</div>
-      <div>🌐 <b>Online:</b> sala aberta sem código e sem limite de jogadores, ou sala com código pros amigos (torneio até 20). Chat só com emoji.</div>
+      <div>🌐 <b>Online:</b> sala aberta sem código e sem limite de jogadores, ou sala com código pros amigos (torneio até 20). Sem botão de pause e sem fileira de emojis na tela — minimapa livre.</div>
       <div>♾️ <b>Modo Infinito:</b> sem tempo e sem arena fechando; cresça sem parar até bater ou sobrar só você.</div>
     </div>
     <div class="row"><button class="primary" id="closeHelpBtn">ENTENDI</button></div>
@@ -364,7 +359,7 @@ body.online-on #pauseBtn{display:none!important}
 
 <div class="center hide" id="onlinePanel"><div class="card">
 <h1>🌐 Jogar Online</h1>
-<p>Com amigo do Instagram ou WhatsApp, na mesma arena em tempo real. Chat só com emoji 😀 sem palavrão.</p>
+<p>Com amigo do Instagram ou WhatsApp, na mesma arena em tempo real. Tela limpa: sem pause e sem emojis tampando o minimapa.</p>
 <div class="nameBox"><label for="onlineName">Seu nome no online</label><input id="onlineName" maxlength="16" placeholder="Ex.: Wellington"></div>
 <div class="row"><button class="primary" id="openRoomBtn">♾️ SALA ABERTA<br><small>sem código • jogadores sem limite</small></button></div>
 <p class="note" id="openRoomNote"></p>
@@ -377,7 +372,6 @@ body.online-on #pauseBtn{display:none!important}
 <p id="onlineStatus"></p>
 </div></div>
 <div id="onlineHud"></div>
-<div id="emojiBar"></div>
 <div class="toast" id="toast">Mensagem</div>
 <script>
 (() => {
@@ -823,7 +817,7 @@ function stageEndRadius(){return currentStage().endRadius||END_RADIUS}
 function totalPower(s){return (s.tournamentScore||0)+powerScore(s)}
 function resetStageClock(){matchTime=0;matchStartClock=performance.now();pauseStartClock=0;totalPausedMs=0;arenaRadius=START_RADIUS;wallPulse=0;last=performance.now()}
 function syncMatchClock(){if(!playing||paused||!matchStartClock)return;matchTime=Math.max(0,(performance.now()-matchStartClock-totalPausedMs)/1000)}
-function setPaused(value){if(!playing)return;if(value&&!paused){paused=true;pauseStartClock=performance.now()}else if(!value&&paused){totalPausedMs+=performance.now()-pauseStartClock;pauseStartClock=0;paused=false;last=performance.now()}pauseBtn.textContent=paused?'▶️':'⏸️'}
+function setPaused(value){if(!playing)return;if(value&&document.body.classList.contains('online-on'))return;if(value&&!paused){paused=true;pauseStartClock=performance.now()}else if(!value&&paused){totalPausedMs+=performance.now()-pauseStartClock;pauseStartClock=0;paused=false;last=performance.now()}pauseBtn.textContent=paused?'▶️':'⏸️'}
 function applyControlPosition(){if(!controls)return;controlPos=controlPositions.includes(controlPos)?controlPos:'left';controls.classList.remove('ctrl-left','ctrl-right','ctrl-center','ctrl-top-left','ctrl-top-right');controls.classList.add('ctrl-'+controlPos);if(controlPosBtn)controlPosBtn.title='Controle: '+(controlPosNames[controlPos]||controlPos)}
 function cycleControlPosition(){const i=controlPositions.indexOf(controlPos);controlPos=controlPositions[(i+1)%controlPositions.length];localStorage.setItem('wv_snake_control_pos',controlPos);showToast('Controle: '+(controlPosNames[controlPos]||controlPos))}
 function isSafePhase(){return matchTime<stageSafeSeconds()}
@@ -1026,7 +1020,7 @@ function resetFeatureState(){
 }
 /*WV_PORTAIS_TURBO_PARCEIRO_BICHINHOS_END*/
 
-/*WV_ONLINE: sala aberta sem codigo (sem limite), sala com codigo (torneio ate 20), chat so emoji.
+/*WV_ONLINE: sala aberta sem codigo (sem limite), sala com codigo (torneio ate 20). Sem pause e sem fileira de emojis na tela online (minimapa livre); emoji recebido de versao antiga ainda aparece sobre a cobra.
   Servidor: broker MQTT publico gratuito (sem conta/cartao); host sair nao derruba ninguem.*/
 const WV_ONLINE_NS='wv-snake-7f3a9c2e';
 const WV_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
@@ -1164,11 +1158,6 @@ function onlineShowEmoji(pid,emoji){
  const peer=online.peers.get(pid);
  if(peer&&peer.snake){peer.snake.chatEmoji=emoji;peer.snake.chatT=performance.now()+2600}
 }
-function onlineSendEmoji(emoji){
- if(!online.active||!WV_EMOJIS.includes(emoji))return;
- if(player){player.chatEmoji=emoji;player.chatT=performance.now()+2600}
- mqttPublish(onlineTopic()+'/c/'+online.id,JSON.stringify({id:online.id,e:emoji}));
-}
 function onlineHud(){
  const el=$('onlineHud');if(!el)return;
  if(!online.active){el.classList.remove('on');return}
@@ -1188,7 +1177,7 @@ function onlineAfterReset(){
  online.started=true;
  for(const peer of online.peers.values())onlineSpawnRemote(peer);
  onlinePresence(true);onlinePublishState(true);onlineHud();
- const bar=$('emojiBar');if(bar)bar.classList.add('on');document.body.classList.add('online-on');
+ document.body.classList.add('online-on');if(pauseBtn)pauseBtn.style.display='none';if(paused)setPaused(false);
 }
 function onlineStart(kind,room){
  onlineLeave(true);
@@ -1209,7 +1198,7 @@ function onlineLeave(silent){
  online.active=false;online.kind='';online.room='';online.ws=null;online.started=false;
  for(const peer of online.peers.values())if(peer.snake){const ix=snakes.indexOf(peer.snake);if(ix>=0)snakes.splice(ix,1)}
  online.peers.clear();
- const bar=$('emojiBar');if(bar)bar.classList.remove('on');document.body.classList.remove('online-on');
+ document.body.classList.remove('online-on');if(pauseBtn)pauseBtn.style.display='';
  onlineHud();
  if(!silent)onlineStatus('');
 }
@@ -1222,8 +1211,6 @@ setInterval(()=>{
 },1800);
 // UI online
 (function(){
- const bar=$('emojiBar');
- if(bar)WV_EMOJIS.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=()=>onlineSendEmoji(e);bar.appendChild(b)});
  const nameEl=$('onlineName');if(nameEl)nameEl.value=localStorage.getItem('wv_snake_online_name')||'';
  const openBtn=$('openRoomBtn'),note=$('openRoomNote');
  if(ownerCfg.salaAberta===false){if(openBtn)openBtn.disabled=true;if(note)note.textContent='Sala aberta desligada pelo dono no painel.'}
