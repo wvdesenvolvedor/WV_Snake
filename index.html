@@ -241,6 +241,9 @@
 #minhaCobraBox .mcBtn{border:none;border-radius:12px;padding:11px 13px;font-weight:900;cursor:pointer;background:#22c55e;color:#062b14}
 #minhaCobraBox .mcBtn.sec{background:rgba(255,255,255,.14);color:#fff}
 #minhaCobraBox .mcBtn.on{background:#facc15}
+#minhaEmojiGrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#minhaEmojiGrid button{font-size:24px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:12px;padding:5px 8px;cursor:pointer}
+#minhaEmojiGrid button.on{border-color:#facc15;background:rgba(250,204,21,.25)}
 #minhaCobraBox .mcWarn{font-size:12.5px;opacity:.92;margin:9px 0 0;line-height:1.45}
 /*WV_MINHA_COBRA_CSS_END*/
 #fotoProibidaAviso{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:rgba(20,0,0,.82);padding:20px}
@@ -300,8 +303,9 @@ body.online-on #partnerToggleBtn{display:none!important}
       <b class="tit">✏️ Minha cobra</b> <small>seu nome e sua foto na cabeça — Brasil e Argentina continuam padrão</small>
       <div class="mcRow"><img id="minhaFotoPrev" alt="Sua foto"><input type="text" id="minhaNome" maxlength="16" placeholder="Seu nome (ex.: Carlos)"><label class="mcBtn sec" for="minhaFotoInput" style="cursor:pointer">📷 ESCOLHER FOTO</label><input id="minhaFotoInput" type="file" accept="image/*" hidden></div>
       <div class="mcRow"><span>Zoom</span><input type="range" id="minhaZoom" min="1" max="2.5" step="0.01" value="1"><span>Cores</span><input type="color" id="minhaCor1" value="#22c55e"><input type="color" id="minhaCor2" value="#facc15"></div>
+      <div class="mcRow"><span>Ou carinha de emoji:</span></div><div id="minhaEmojiGrid"></div>
       <div class="mcRow"><button type="button" class="mcBtn" id="minhaUsarBtn">USAR MINHA COBRA</button><button type="button" class="mcBtn sec" id="minhaRemoverBtn">REMOVER</button></div>
-      <p class="mcWarn">⚠️ <b>Proibido</b> nome com palavrão/ofensa e foto de conteúdo adulto, nudez ou ofensa — foto proibida derruba sua cobra: você morre e a foto é removida/bloqueada. A foto fica salva só no seu aparelho; no online ela aparece pros outros jogadores (bem pequena). Sem foto também pode: só o nome e as cores.</p>
+      <p class="mcWarn">⚠️ <b>Proibido</b> nome com palavrão/ofensa, foto de conteúdo adulto e foto de celebridade/famoso — corre o risco de a cobrinha morrer: foto proibida derruba sua cobra, você morre e a foto é removida/bloqueada. A foto fica salva só no seu aparelho; no online ela aparece pros outros jogadores (bem pequena). Sem foto também pode: só o nome e as cores.</p>
     </div>
     <div class="choiceLabel">MODO DE JOGO</div>
     <div class="choiceGrid mode" id="modeGrid">
@@ -348,7 +352,7 @@ body.online-on #partnerToggleBtn{display:none!important}
       <div>🏘️ <b>Bairros:</b> mercado 🛒 cresce, posto ⛽ turbo, hospital 🏥 escudo, Salão da Ju 💅 raro, ônibus 🚌 velocidade, praça 🌳 pontos. Toque na cobrinha rosa do Salão da Ju pra ver endereço e WhatsApp.</div>
       <div>⚽ <b>Brasileirão 2027:</b> bola ⚽ cresce, troféu 🏆 raro, luva 🧤 escudo, gol 🥅 turbo, chuteira 👟 velocidade, cartão 🟨 deixa rival lento.</div>
       <div>🌐 <b>Online:</b> sala aberta <b>universal</b> — uma sala só, sem código, todo mundo junto independente do tema, sem limite de jogadores; ou sala com código pros amigos (torneio até 20). Sem botão de pause e sem fileira de emojis na tela — minimapa livre.</div>
-      <div>✏️ <b>Minha cobra:</b> ponha seu nome, foto do celular/computador e 2 cores no menu. Proibido palavrão e foto de conteúdo adulto.</div>
+      <div>✏️ <b>Minha cobra:</b> ponha seu nome, foto do celular/computador e 2 cores no menu. Proibido palavrão, foto de conteúdo adulto e foto de celebridade/famoso — corre o risco de a cobrinha morrer. Sem foto, monta a carinha com emoji 👀🧿😎.</div>
      <div>♾️ <b>Modo Infinito:</b> sem tempo e sem arena fechando; cresça sem parar até bater ou sobrar só você.</div>
     </div>
     <div class="row"><button class="primary" id="closeHelpBtn">ENTENDI</button></div>
@@ -785,7 +789,7 @@ function closeJuCard(){
 
 /*WV_MINHA_COBRA*/
 const MINHA_ID='minhacobra';
-let minha={nome:'',foto:'',cor1:'#22c55e',cor2:'#facc15',ativa:false};
+let minha={nome:'',foto:'',emoji:'',cor1:'#22c55e',cor2:'#facc15',ativa:false};
 try{const _m=JSON.parse(localStorage.getItem('wv_snake_minha_cobra')||'null');if(_m&&typeof _m==='object')minha=Object.assign(minha,_m)}catch(e){}
 function minhaNomeOfensivo(nome){
  const n=String(nome||'').trim(); if(!n)return false;
@@ -798,7 +802,9 @@ function aplicarMinhaCobra(){
  if(!def){def={id:MINHA_ID,name:nome,price:0,type:'solid',colors:[minha.cor1,minha.cor2]};skinDefs.push(def)}
  def.name=nome;def.colors=[minha.cor1||'#22c55e',minha.cor2||'#facc15'];def.price=0;
  if(!owned.includes(MINHA_ID))owned.push(MINHA_ID);
- if(minhaFotoValida(minha.foto)){
+ if(minha.emoji){delete FACE_SKINS[MINHA_ID];try{if(typeof BAKED_EMOJIS!=='undefined')BAKED_EMOJIS[MINHA_ID]=minha.emoji}catch(e){}try{THEME_EMOJIS[MINHA_ID]=minha.emoji}catch(e){}}
+ else{try{if(typeof BAKED_EMOJIS!=='undefined')delete BAKED_EMOJIS[MINHA_ID]}catch(e){}try{delete THEME_EMOJIS[MINHA_ID]}catch(e){}}
+ if(!minha.emoji&&minhaFotoValida(minha.foto)){
    const img=new Image();img.onload=()=>{if(typeof renderShop==='function'&&!shop.classList.contains('hide'))renderShop()};
    img.src=minha.foto;FACE_SKINS[MINHA_ID]={img,label:nome,ring:def.colors[0]};
  }else delete FACE_SKINS[MINHA_ID];
@@ -808,7 +814,7 @@ function aplicarMinhaCobra(){
 function salvarMinhaCobra(){try{localStorage.setItem('wv_snake_minha_cobra',JSON.stringify(minha))}catch(e){showToast('Foto grande demais pra salvar — tenta outra foto.')}aplicarMinhaCobra();syncMinhaUI()}
 function minhaAtiva(){return !!minha.ativa}
 function minhaFotoOnline(){
- if(!minhaAtiva()||!minhaFotoValida(minha.foto))return '';
+ if(!minhaAtiva()||minha.emoji||!minhaFotoValida(minha.foto))return '';
  if(typeof ownerCfg!=='undefined'&&ownerCfg.fotoOnline===false)return '';
  const img=FACE_SKINS[MINHA_ID]&&FACE_SKINS[MINHA_ID].img;
  try{
@@ -832,7 +838,7 @@ function recortarMinhaFoto(verificar){
  if(verificar&&!verificarCanvasMinhaFoto(cv))return;
  let out=cv.toDataURL('image/jpeg',.82);
  if(out.length>45000)out=cv.toDataURL('image/jpeg',.62);
- minha.foto=out;salvarMinhaCobra();
+ minha.foto=out;minha.emoji='';salvarMinhaCobra();
 }
 function syncMinhaUI(){
  const n=$('minhaNome'),prev=$('minhaFotoPrev'),btn=$('minhaUsarBtn');
@@ -840,6 +846,7 @@ function syncMinhaUI(){
  if($('minhaCor1'))$('minhaCor1').value=minha.cor1||'#22c55e';
  if($('minhaCor2'))$('minhaCor2').value=minha.cor2||'#facc15';
  if(prev){if(minhaFotoValida(minha.foto)){prev.src=minha.foto;prev.style.display='block'}else{prev.removeAttribute('src');prev.style.display='none'}}
+ document.querySelectorAll('#minhaEmojiGrid button').forEach(b=>b.classList.toggle('on',b.dataset.emoji===minha.emoji));
  if(btn){btn.textContent=minha.ativa?'✅ MINHA COBRA ATIVA — tocar pra voltar ao padrão':'USAR MINHA COBRA';btn.classList.toggle('on',!!minha.ativa)}
 }
 
@@ -917,6 +924,16 @@ function setupMinhaCobra(){
    _im.onload=()=>{_cv.getContext('2d').drawImage(_im,0,0,160,160);verificarCanvasMinhaFoto(_cv)};
    _im.src=minha.foto;
  }
+ const grid=$('minhaEmojiGrid');
+ if(grid&&!grid.children.length){
+  ['👀','🧿','😎','🤠','🥸','😀','😂','😍','🤩','😜','🥳','👽','🤖','🐸','🦁','🐯'].forEach(em=>{
+   const b=document.createElement('button');b.type='button';b.textContent=em;b.dataset.emoji=em;b.title='Carinha '+em;
+   b.onclick=()=>{minha.emoji=(minha.emoji===em?'':em);salvarMinhaCobra();
+     showToast(minha.emoji?('Carinha '+em+' escolhida! Toca em USAR MINHA COBRA.'):'Carinha removida.')};
+   grid.appendChild(b);
+  });
+  syncMinhaUI();
+ }
  const file=$('minhaFotoInput');
  if(file)file.addEventListener('change',()=>{
    const f=file.files&&file.files[0];file.value='';if(!f)return;
@@ -951,7 +968,7 @@ function setupMinhaCobra(){
    showToast('✏️ Minha cobra ativa'+(nome?': '+nome:'')+'! Agora é só jogar.');
  };
  const rem=$('minhaRemoverBtn');
- if(rem)rem.onclick=()=>{minha={nome:'',foto:'',cor1:'#22c55e',cor2:'#facc15',ativa:false};_minhaImg=null;salvarMinhaCobra();showToast('Minha cobra removida. Padrão de volta.')};
+ if(rem)rem.onclick=()=>{minha={nome:'',foto:'',emoji:'',cor1:'#22c55e',cor2:'#facc15',ativa:false};_minhaImg=null;salvarMinhaCobra();showToast('Minha cobra removida. Padrão de volta.')};
 }
 /*WV_MINHA_COBRA_END*/
 BAKED_CUSTOM_SKINS.forEach(sk=>{if(sk&&sk.id&&!countryOptions.some(c=>c.id===sk.id))countryOptions.push({id:sk.id,name:sk.name||sk.id})});
@@ -1291,7 +1308,7 @@ function mqttPublish(topic,payload,retained){
 }
 function onlinePresence(on){
  const _pc=getPlayerCountry();
- mqttPublish(onlineTopic()+'/p/'+online.id,on?JSON.stringify({id:online.id,name:online.name,skin:_pc.id,theme:gameTheme,skinName:getSkin(_pc.id).name,colors:getSkin(_pc.id).colors,type:getSkin(_pc.id).type,sig:_pc.id===MINHA_ID?'':onlineMySig(),emoji:_pc.id===MINHA_ID?'':onlineMyEmoji(),foto:minhaFotoOnline(),pattern:(player&&player.pattern)||'original'}):'',true);
+ mqttPublish(onlineTopic()+'/p/'+online.id,on?JSON.stringify({id:online.id,name:online.name,skin:_pc.id,theme:gameTheme,skinName:getSkin(_pc.id).name,colors:getSkin(_pc.id).colors,type:getSkin(_pc.id).type,sig:_pc.id===MINHA_ID?'':onlineMySig(),emoji:_pc.id===MINHA_ID?(minha.emoji||''):onlineMyEmoji(),foto:minhaFotoOnline(),pattern:(player&&player.pattern)||'original'}):'',true);
 }
 function onlineConnect(){
  if(!online.active)return;
@@ -1429,7 +1446,7 @@ function onlineRemoteTick(s,dt){
 function onlinePublishState(force){
  if(!online.active||!player)return;
  const b=[];for(let i=0;i<player.body.length;i+=4){b.push(Math.round(player.body[i].x),Math.round(player.body[i].y))}
- const _pc=getPlayerCountry();mqttPublish(onlineTopic()+'/s/'+online.id,JSON.stringify({id:online.id,name:online.name,skin:_pc.id,theme:gameTheme,skinName:getSkin(_pc.id).name,colors:getSkin(_pc.id).colors,type:getSkin(_pc.id).type,sig:_pc.id===MINHA_ID?'':onlineMySig(),emoji:_pc.id===MINHA_ID?'':onlineMyEmoji(),pattern:(player&&player.pattern)||'original',x:Math.round(player.x),y:Math.round(player.y),a:+player.angle.toFixed(2),w:Math.round(player.wanted),sc:player.score|0,alive:!!player.alive,b}));
+ const _pc=getPlayerCountry();mqttPublish(onlineTopic()+'/s/'+online.id,JSON.stringify({id:online.id,name:online.name,skin:_pc.id,theme:gameTheme,skinName:getSkin(_pc.id).name,colors:getSkin(_pc.id).colors,type:getSkin(_pc.id).type,sig:_pc.id===MINHA_ID?'':onlineMySig(),emoji:_pc.id===MINHA_ID?(minha.emoji||''):onlineMyEmoji(),pattern:(player&&player.pattern)||'original',x:Math.round(player.x),y:Math.round(player.y),a:+player.angle.toFixed(2),w:Math.round(player.wanted),sc:player.score|0,alive:!!player.alive,b}));
 }
 function onlineShowEmoji(pid,emoji){
  const peer=online.peers.get(pid);
