@@ -1073,40 +1073,23 @@ function drawPortals(){
     if(p.x<-260||p.x>W+260||p.y<-320||p.y>H+320)continue;
     const green=pt.type==='avanco';
     const col=green?'#22c55e':'#ef4444',dark=green?'#14532d':'#7f1d1d';
-    const w=190*camera.zoom,h=270*camera.zoom;
+    const w=190*camera.zoom;
     ctx.save();ctx.translate(p.x,p.y);
-    ctx.globalAlpha=clamp(pt.life/2,0,1);
-    ctx.shadowColor=col;ctx.shadowBlur=34*camera.zoom;
-    ctx.fillStyle='rgba(7,14,30,.82)';
-    ctx.strokeStyle=col;ctx.lineWidth=7*camera.zoom;
-    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w/2,-h/2,w,h,30*camera.zoom);else ctx.rect(-w/2,-h/2,w,h);ctx.fill();ctx.stroke();
-    // swirl
-    ctx.shadowBlur=16*camera.zoom;
-    for(let i=0;i<6;i++){
-      const rr=(78-i*12)*camera.zoom;
-      ctx.beginPath();ctx.ellipse(0,-28*camera.zoom,rr,rr*.72,t*(green?1.6:-1.6)+i*.5,0,TAU);
-      ctx.strokeStyle=i%2?dark:col;ctx.globalAlpha=clamp(pt.life/2,0,1)*(.95-i*.11);ctx.lineWidth=9*camera.zoom;ctx.stroke();
+    const alpha=clamp(pt.life/2,0,1);
+    // swirl only — sem retângulo, sem postes, sem caixinha
+    ctx.shadowColor=col;ctx.shadowBlur=26*camera.zoom;
+    for(let i=0;i<7;i++){
+      const rr=(96-i*13)*camera.zoom;
+      ctx.beginPath();ctx.ellipse(0,0,rr,rr*.74,t*(green?1.6:-1.6)+i*.5,0,TAU);
+      ctx.strokeStyle=i%2?dark:col;ctx.globalAlpha=alpha*(.97-i*.1);ctx.lineWidth=11*camera.zoom;ctx.stroke();
     }
-    ctx.globalAlpha=clamp(pt.life/2,0,1);
-    // posts
-    ctx.fillStyle=col;ctx.shadowBlur=18*camera.zoom;
-    for(const sx of [-1,1]){
-      const px=sx*(w/2-24*camera.zoom);
-      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px-17*camera.zoom,-h/2+34*camera.zoom,34*camera.zoom,h-52*camera.zoom,16*camera.zoom);else ctx.rect(px-17*camera.zoom,-h/2+34*camera.zoom,34*camera.zoom,h-52*camera.zoom);ctx.fill();
-      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(px,-h/2+30*camera.zoom,21*camera.zoom,0,TAU);ctx.fill();ctx.fillStyle=col;
-    }
-    // banner
+    ctx.globalAlpha=alpha;
+    // banner pill escrita em cima
     ctx.shadowBlur=20*camera.zoom;ctx.fillStyle=col;
-    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w/2-14*camera.zoom,-h/2-52*camera.zoom,w+28*camera.zoom,58*camera.zoom,24*camera.zoom);else ctx.rect(-w/2-14*camera.zoom,-h/2-52*camera.zoom,w+28*camera.zoom,58*camera.zoom);ctx.fill();
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w/2-14*camera.zoom,-150*camera.zoom,w+28*camera.zoom,58*camera.zoom,29*camera.zoom);else ctx.rect(-w/2-14*camera.zoom,-150*camera.zoom,w+28*camera.zoom,58*camera.zoom);ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='900 '+Math.max(15,30*camera.zoom)+'px Arial';
-    ctx.fillText(green?'▲ AVANÇO':'▼ CASTIGO',0,-h/2-22*camera.zoom);
-    // effect box
-    ctx.fillStyle='rgba(0,0,0,.72)';
-    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-w/2+14*camera.zoom,h/2-92*camera.zoom,w-28*camera.zoom,76*camera.zoom,18*camera.zoom);else ctx.rect(-w/2+14*camera.zoom,h/2-92*camera.zoom,w-28*camera.zoom,76*camera.zoom);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.font='900 '+Math.max(11,19*camera.zoom)+'px Arial';
-    ctx.fillText(green?'+ TAMANHO':'− TAMANHO',0,h/2-66*camera.zoom);
-    ctx.fillText(green?'+ TURBO ⚡':'FICA LENTO',0,h/2-36*camera.zoom);
+    ctx.fillText(green?'▲ AVANÇO':'▼ CASTIGO',0,-120*camera.zoom);
     ctx.restore();
   }
 }
