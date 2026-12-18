@@ -235,7 +235,9 @@
 #onlinePanel .codeBox{font-size:34px;font-weight:900;letter-spacing:3px;background:#fff;color:#0a1428;border-radius:16px;padding:12px;margin:10px auto;max-width:320px}
 #onlinePanel input{width:100%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:13px;font-size:16px;font-weight:800;text-align:center;outline:none}
 #onlineStatus{font-weight:900;color:#7ef0b2;min-height:22px}
-#emojiBar{position:fixed;left:8px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:none;gap:6px}
+#emojiBar{position:fixed;left:8px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;display:none;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 16px)}
+body.online-on #pauseBtn{display:none!important}
+@media(max-width:760px){#emojiBar button{width:40px;height:40px;font-size:19px}}
 #emojiBar.on{display:flex}
 #emojiBar button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,18,36,.78);font-size:22px;cursor:pointer}
 #emojiBar button:active{transform:scale(.92)}
@@ -1186,7 +1188,7 @@ function onlineAfterReset(){
  online.started=true;
  for(const peer of online.peers.values())onlineSpawnRemote(peer);
  onlinePresence(true);onlinePublishState(true);onlineHud();
- const bar=$('emojiBar');if(bar)bar.classList.add('on');
+ const bar=$('emojiBar');if(bar)bar.classList.add('on');document.body.classList.add('online-on');
 }
 function onlineStart(kind,room){
  onlineLeave(true);
@@ -1207,7 +1209,7 @@ function onlineLeave(silent){
  online.active=false;online.kind='';online.room='';online.ws=null;online.started=false;
  for(const peer of online.peers.values())if(peer.snake){const ix=snakes.indexOf(peer.snake);if(ix>=0)snakes.splice(ix,1)}
  online.peers.clear();
- const bar=$('emojiBar');if(bar)bar.classList.remove('on');
+ const bar=$('emojiBar');if(bar)bar.classList.remove('on');document.body.classList.remove('online-on');
  onlineHud();
  if(!silent)onlineStatus('');
 }
