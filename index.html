@@ -270,15 +270,25 @@ body.online-on #partnerToggleBtn{display:none!important}
 #onlineHud.on{display:block}
 /*WV_ONLINE_CSS_END*/
 /*WV_DESEJA_SAIR_CSS*/
-#desejaSair{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;background:rgba(2,6,18,.72);padding:20px;box-sizing:border-box}
+#desejaSair{position:fixed;inset:0;z-index:98;pointer-events:auto;touch-action:manipulation;display:none;align-items:center;justify-content:center;background:rgba(2,6,18,.72);padding:20px;box-sizing:border-box}
 #desejaSair.on{display:flex}
 #desejaSair .box{background:#0d1830;border:3px solid #38bdf8;border-radius:24px;padding:26px 22px;text-align:center;max-width:400px;width:100%;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.6);box-sizing:border-box}
 #desejaSair h2{font-size:32px;margin:0 0 8px}
 #desejaSair p{margin:0 0 18px;font-size:16px;opacity:.92}
 #desejaSair .row{display:flex;gap:12px;justify-content:center}
-#desejaSair button{flex:1;border:none;border-radius:16px;padding:16px 10px;font-weight:900;font-size:18px;cursor:pointer;font-family:inherit}
+#desejaSair button{pointer-events:auto;touch-action:manipulation;flex:1;border:none;border-radius:16px;padding:16px 10px;font-weight:900;font-size:18px;cursor:pointer;font-family:inherit}
 #desejaSairFicar{background:#22c55e;color:#062b14}
 #desejaSairSair{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.35)!important}
+#morteBox{position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;background:rgba(2,6,18,.62);padding:20px;box-sizing:border-box;pointer-events:auto;touch-action:manipulation}
+#morteBox.on{display:flex}
+#morteBox .box{background:#0d1830;border:3px solid #ff3b61;border-radius:24px;padding:26px 22px;text-align:center;max-width:400px;width:100%;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.6);box-sizing:border-box}
+#morteBox h2{font-size:32px;margin:0 0 8px}
+#morteBox p{margin:0 0 10px;font-size:16px;opacity:.92}
+#morteBox .stats{margin:0 0 18px;font-size:17px;font-weight:800;color:#ffd166}
+#morteBox .row{display:flex;gap:12px;justify-content:center}
+#morteBox button{pointer-events:auto;touch-action:manipulation;flex:1;border:none;border-radius:16px;padding:16px 10px;font-weight:900;font-size:17px;cursor:pointer;font-family:inherit}
+#morteDeNovo{background:#22c55e;color:#062b14}
+#morteMenu{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.35)!important}
 /*WV_DESEJA_SAIR_CSS_END*/
 
 </style>
@@ -428,6 +438,7 @@ body.online-on #partnerToggleBtn{display:none!important}
 <div id="onlineHud"></div>
 <div id="fotoProibidaAviso"><div class="box"><h2>🚫 Foto proibida!<br>Você morreu.</h2><p>Sua cobra foi derrubada e a foto foi removida e bloqueada neste aparelho. Escolha outra foto, sem conteúdo adulto, pra jogar de novo.</p><button type="button" id="fotoProibidaBtn">ENTENDI — TROCAR A FOTO</button></div></div>
 <div class="toast" id="toast">Mensagem</div>
+<div id="morteBox"><div class="box"><h2>💀 Você morreu!</h2><p id="morteTxt"></p><div class="stats" id="morteStats"></div><div class="row"><button type="button" id="morteDeNovo">JOGAR DE NOVO</button><button type="button" id="morteMenu">MENU</button></div></div></div>
 <div id="desejaSair"><div class="box"><h2>Deseja sair?</h2><p id="desejaSairTxt"></p><div class="row"><button type="button" id="desejaSairFicar">FICAR</button><button type="button" id="desejaSairSair">SAIR</button></div></div></div>
 <script>
 (() => {
@@ -1522,19 +1533,13 @@ function onlineLeave(silent){
  onlineHud();
  if(!silent)onlineStatus('');
 }
-// respawn na sala aberta
-setInterval(()=>{
- if(online.active&&online.kind==='aberta'&&playing&&player&&!player.alive){
-  resetSnakeToStart(player);player.alive=true;player.wanted=36;score=0;player.score=0;
-  showToast('♾️ Você voltou pra sala aberta universal!');
- }
-},1800);
+// morreu no online: NAO renasce sozinho — tela de morte com JOGAR DE NOVO | MENU (mostrarMorte)
 // UI online
 (function(){
  const nameEl=$('onlineName');if(nameEl)nameEl.value=localStorage.getItem('wv_snake_online_name')||'';
  const openBtn=$('openRoomBtn'),note=$('openRoomNote');
  if(ownerCfg.salaAberta===false){if(openBtn)openBtn.disabled=true;if(note)note.textContent='Sala aberta universal desligada pelo dono no painel.'}
- else if(note)note.textContent='Uma sala só pra todo mundo: tocou, entrou junto — qualquer tema, sem código. Morreu, volta pra arena.';
+ else if(note)note.textContent='Uma sala só pra todo mundo: tocou, entrou junto — qualquer tema, sem código. Morreu, você escolhe: jogar de novo ou voltar ao menu.';
  const ob=$('onlineBtn');if(ob)ob.onclick=()=>{if(partnerToggleBtn)partnerToggleBtn.style.display='none';$('onlinePanel').classList.remove('hide')};
  const oc=$('onlineCloseBtn');if(oc)oc.onclick=()=>{$('onlinePanel').classList.add('hide');if(partnerToggleBtn)partnerToggleBtn.style.display=''};
  if(openBtn)openBtn.onclick=()=>{if(ownerCfg.salaAberta!==false)onlineStart('aberta','aberta')};
@@ -1776,7 +1781,7 @@ function updateSnake(s,dt){if(s.isRemote){onlineRemoteTick(s,dt);return}if(!s.al
 function eatFood(s){for(let i=foods.length-1;i>=0;i--){const f=foods[i];if(dist(s.x,s.y,f.x,f.y)<s.radius+f.r+5){foods.splice(i,1);s.wanted+=1.25+f.r*.15;s.score+=Math.round(6+f.r);s.glow=1;burst(f.x,f.y,`hsl(${f.h} 95% 62%)`,5);if(s.isPlayer)score=s.score;spawnFood(1,{x:s.x,y:s.y})}}}
 function checkCollision(s){for(const o of snakes){if(!o.alive||o===s||isAllyPair(s,o))continue;for(let i=8;i<o.body.length;i+=3){const p=o.body[i];if(dist(s.x,s.y,p.x,p.y)<(s.radius*.82)+(o.radius*.62))return o}}return null}
 function protectSnake(s,reason){if(!s||!s.alive)return;const p=randomPoint(START_RADIUS*.78);s.x=p.x;s.y=p.y;s.angle=Math.atan2(-s.y,-s.x)+rand(-.55,.55);s.target=s.angle;s.danger=2.2;s.boostEnergy=100;s.wanted=Math.max(28,s.wanted*.94);s.body=[];for(let i=0;i<Math.floor(s.wanted);i++)s.body.push({x:s.x-Math.cos(s.angle)*i*10,y:s.y-Math.sin(s.angle)*i*10});burst(s.x,s.y,mainColor(s),12)}
-function killSnake(s,killer){if(!s.alive)return;if(s.isPlayer&&typeof closeJuCard==='function')closeJuCard();if((s.shieldGraceT||0)>0)return;if(!s.isPlayer&&isSafePhase()){protectSnake(s,killer);return}if(consumeShield(s,killer))return;s.alive=false;if(s.isPartner&&player&&player.alive)showToast('💔 Seu parceiro caiu! Agora é você sozinho.');burst(s.x,s.y,mainColor(s),42);addDeathFeedback(s,killer);if(killer&&killer!==s)killer.kills=(killer.kills||0)+1;for(let i=0;i<s.body.length;i+=2){const p=s.body[i];if(Math.hypot(p.x,p.y)<arenaRadius-40)foods.push({x:p.x+rand(-8,8),y:p.y+rand(-8,8),r:rand(4.2,8.8),v:1,h:rand(0,360),value:1})}if(s.isPlayer&&isInfinite()){playerDeathReason=killer&&killer.name==='parede da arena'?'Você bateu na parede da arena no Modo Infinito.':(killer&&killer!==s?`Você foi eliminado pela cobrinha ${killer.name} no Modo Infinito.`:'Você foi eliminado no Modo Infinito.')}else if(s.isPlayer)endGame(killer&&killer!==s?`Você foi eliminado pela cobrinha ${killer.name}. Mata-mata: morreu, não volta mais.`:'Você bateu na parede da arena. Mata-mata: morreu, não volta mais.')}
+function killSnake(s,killer){if(!s.alive)return;if(s.isPlayer&&typeof closeJuCard==='function')closeJuCard();if((s.shieldGraceT||0)>0)return;if(!s.isPlayer&&isSafePhase()){protectSnake(s,killer);return}if(consumeShield(s,killer))return;s.alive=false;if(s.isPartner&&player&&player.alive)showToast('💔 Seu parceiro caiu! Agora é você sozinho.');burst(s.x,s.y,mainColor(s),42);addDeathFeedback(s,killer);if(killer&&killer!==s)killer.kills=(killer.kills||0)+1;for(let i=0;i<s.body.length;i+=2){const p=s.body[i];if(Math.hypot(p.x,p.y)<arenaRadius-40)foods.push({x:p.x+rand(-8,8),y:p.y+rand(-8,8),r:rand(4.2,8.8),v:1,h:rand(0,360),value:1})}if(s.isPlayer){const _fp=$('fotoProibidaAviso');const _fotoProibida=_fp&&_fp.classList.contains('on');const _onlineMorte=typeof online!=='undefined'&&online.active;if(!_fotoProibida&&(_onlineMorte||isInfinite())){playerDeathReason=killer&&killer.name==='parede da arena'?'Você bateu na parede da arena.':(killer&&killer!==s?`Você foi eliminado pela cobrinha ${killer.name}.`:'Você foi eliminado.');mostrarMorte()}else if(!_fotoProibida)endGame(killer&&killer!==s?`Você foi eliminado pela cobrinha ${killer.name}. Mata-mata: morreu, não volta mais.`:'Você bateu na parede da arena. Mata-mata: morreu, não volta mais.')}}
 function updateArena(dt){const before=matchTime;syncMatchClock();
  if(online.kind==='aberta'&&online.active){arenaRadius=START_RADIUS*Math.sqrt(Math.max(1,(online.peers.size+1)/20))}
  else if(isInfinite()){arenaRadius=START_RADIUS}
@@ -1788,14 +1793,15 @@ function updateArena(dt){const before=matchTime;syncMatchClock();
  for(let i=specialItems.length-1;i>=0;i--){const it=specialItems[i];if(it.type!=='white'){it.life-=dt;if(it.life<=0)specialItems.splice(i,1)}else if(Math.hypot(it.x,it.y)>arenaRadius-35){const p=randomPoint(arenaRadius-180);it.x=p.x;it.y=p.y}}}
 function update(dt){onlineTick(dt);if(!playing||paused)return;updateArena(dt);updateThemeItems(dt);if(!playing)return;for(const s of snakes)updateSnake(s,dt);for(const s of snakes){if(s.alive){if(outsideArena(s)){killSnake(s,{name:'parede da arena'});continue}eatFood(s);checkSpecialItems(s);checkPortals(s);const hit=checkCollision(s);if(hit)killSnake(s,hit)}}const live=snakes.filter(s=>s.alive);const stage=currentStage();
  if(isInfinite()){
-   if(player&&!player.alive&&!(online.active&&online.kind==='aberta')){matchWinner=getCurrentWinner();finishMatch(playerDeathReason||'Você foi eliminado no Modo Infinito.',false);return}
+   if(player&&!player.alive&&!window.__wvMorteAberto&&!window.__wvMortePendente){matchWinner=getCurrentWinner();finishMatch(playerDeathReason||'Você foi eliminado no Modo Infinito.',false);return}
    if(partnerActive()&&!partnerDuel&&live.length===2&&player&&player.alive&&partnerSnake&&partnerSnake.alive&&live.includes(player)&&live.includes(partnerSnake)){
      partnerDuel=true;
      if(!partnerDuelAnnounced){partnerDuelAnnounced=true;showToast('🏆 Sobraram só vocês dois: parceria acabou, duelo final!')}
    }
-   if(live.length===1&&!(online.active&&online.kind==='aberta')){matchWinner=live[0];if(player&&player.alive&&live[0]===player)winGame();else finishMatch('Modo Infinito encerrado.',false);return}
+   if(live.length===1&&!window.__wvMorteAberto&&!window.__wvMortePendente){matchWinner=live[0];if(player&&player.alive&&live[0]===player)winGame();else finishMatch('Modo Infinito encerrado.',false);return}
  }else{
-   if(stageIndex<stages().length-1&&live.length<=stage.qualify){advanceStage('Classificação por eliminação.');return}
+   if(window.__wvMorteAberto||window.__wvMortePendente){/* morto decidindo: arena segue, fase nao avanca */}
+   else if(stageIndex<stages().length-1&&live.length<=stage.qualify){advanceStage('Classificação por eliminação.');return}
    if(stageIndex>=stages().length-1&&live.length===1){matchWinner=live[0];if(player&&player.alive&&live[0]===player)winGame();else finishMatch('Final encerrada no mata-mata.',false);return}
  }for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;if(p.life<=0)particles.splice(i,1)}const focus=(player&&player.alive)?player:getCurrentWinner();if(focus){camera.x=lerp(camera.x,focus.x,.09);camera.y=lerp(camera.y,focus.y,.09);camera.zoom=lerp(camera.zoom,clamp(1.12-(snakeRadiusFactor(focus)-1)*.22-(focus.wanted/2500),.42,1.08),.03)}}
 function worldToScreen(x,y){return{x:(x-camera.x)*camera.zoom+W/2,y:(y-camera.y)*camera.zoom+H/2}}
@@ -1978,14 +1984,14 @@ function setTargetFromPoint(clientX,clientY){if(!player||!player.alive)return;pl
 addEventListener('mousemove',e=>{if(playing)setTargetFromPoint(e.clientX,e.clientY)},{passive:true});
 let touchAim={active:false,startX:0,startY:0,lastX:0,lastY:0};
 addEventListener('touchstart',e=>{
-  if(!playing||e.target.closest('.btn,#turboBonusBtn'))return;
+  if(!playing||e.target.closest('.btn,#turboBonusBtn,#desejaSair,#morteBox,#fotoProibidaAviso,#juCard,.center,button,a,input,select,textarea'))return;
   const t=e.touches[0];
   touchAim={active:true,startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastY:t.clientY};
   setTargetFromPoint(t.clientX,t.clientY);
   e.preventDefault();
 },{passive:false});
 addEventListener('touchmove',e=>{
-  if(!playing||e.target.closest('.btn,#turboBonusBtn'))return;
+  if(!playing||e.target.closest('.btn,#turboBonusBtn,#desejaSair,#morteBox,#fotoProibidaAviso,#juCard,.center,button,a,input,select,textarea'))return;
   const t=e.touches[0];
   const dx=t.clientX-touchAim.startX,dy=t.clientY-touchAim.startY;
   const mdx=t.clientX-touchAim.lastX,mdy=t.clientY-touchAim.lastY;
@@ -2016,7 +2022,7 @@ addEventListener('click',e=>{
  const _online=typeof online!=='undefined'&&online.active;
  if(!playing||(gameTheme!=='bairros'&&!_online))return;
  const card=$('juCard');if(card&&card.classList.contains('open'))return;
- if(e.target.closest&&e.target.closest('.btn,#turboBonusBtn,.hud,#juCard'))return;
+ if(e.target.closest&&e.target.closest('.btn,#turboBonusBtn,.hud,#juCard,#desejaSair,#morteBox,button,a'))return;
  const jus=snakes.filter(x=>x.alive&&(x.skinId==='salaoju'||x.baseSkinId==='salaoju'));
  for(const ju of jus){
   for(let i=0;i<ju.body.length;i+=2){
@@ -2138,11 +2144,46 @@ function updateOwnerTexts(){
 }
 updateOwnerTexts();
 renderShop();updateSoundButton();
+/*WV_MORTE — morreu: tela simples JOGAR DE NOVO | MENU, sem renascer sozinho.
+   Arena continua pros outros (online) enquanto decide. Toque ligado direto
+   no botao (touchend+click com trava anti-duplo), porque o toque global do
+   jogo chamava preventDefault e matava o clique dos botoes do aviso. */
+window.__wvMorteAberto=false;window.__wvMortePendente=false;
+function _ligarToque(btn,fn){
+ if(!btn)return;let _ultimo=0;
+ const agir=e=>{const agora=Date.now();if(agora-_ultimo<400)return;_ultimo=agora;if(e){e.preventDefault();e.stopPropagation()}fn()};
+ btn.addEventListener('touchend',agir,{passive:false});
+ btn.addEventListener('click',agir);
+}
+function mostrarMorte(){
+ if(window.__wvMorteAberto||window.__wvMortePendente)return;
+ window.__wvMortePendente=true;
+ const earned=Math.max(ownerCfg.minCoins,Math.floor(score/Math.max(1,ownerCfg.pointsPerCoin))+Math.floor((player?player.wanted:0)/Math.max(1,ownerCfg.sizePerCoin)));
+ coins+=earned;saveStore();updateStoreNumbers();
+ if(score>best){prevBest=best;best=score;try{localStorage.setItem('wv_snake_prev_best',prevBest);localStorage.setItem('wv_snake_best',best)}catch(e){}}
+ lastRecord=score;try{localStorage.setItem('wv_snake_last_record',lastRecord)}catch(e){}
+ const txt=$('morteTxt'),st=$('morteStats');
+ if(txt)txt.textContent=playerDeathReason||'Você foi eliminado.';
+ if(st)st.textContent='⭐ '+score+' pontos • Tamanho '+Math.floor(player?player.wanted:0)+' • 🪙 +'+earned;
+ setTimeout(()=>{
+  window.__wvMortePendente=false;
+  if(!playing||!player||player.alive)return;
+  window.__wvMorteAberto=true;
+  const d=$('morteBox');if(d)d.classList.add('on');
+ },650);
+}
+function _morteFechar(){const d=$('morteBox');if(d)d.classList.remove('on');window.__wvMorteAberto=false;window.__wvMortePendente=false}
+function morteJogarDeNovo(){_morteFechar();reset()}
+function morteIrMenu(){_morteFechar();_sairParaMenu();showToast('Você voltou ao menu inicial.')}
+_ligarToque($('morteDeNovo'),morteJogarDeNovo);
+_ligarToque($('morteMenu'),morteIrMenu);
+/*WV_MORTE_END*/
 /*WV_DESEJA_SAIR — voltar do celular/navegador e Esc no PC perguntam antes de sair*/
 let _sairAberto=false,_sairPausou=false,_sairGuard=false,_sairPermitido=false;
 function _sairArmar(){if(_sairGuard)return;try{history.pushState({wvSair:1},'',location.href);_sairGuard=true}catch(e){}}
 function _sairVisivel(el){return !!el&&!el.classList.contains('hide')}
 function _sairFecharAberto(){
+ const mb=$('morteBox');if(mb&&mb.classList.contains('on')){morteIrMenu();return true}
  const card=$('juCard');if(card&&card.classList.contains('open')){closeJuCard();return true}
  const fp=$('fotoProibidaAviso');if(fp&&fp.classList.contains('on')){fp.classList.remove('on');return true}
  const op=$('onlinePanel');if(_sairVisivel(op)){op.classList.add('hide');if(typeof partnerToggleBtn!=='undefined'&&partnerToggleBtn)partnerToggleBtn.style.display='';return true}
@@ -2202,9 +2243,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();_wvVoltar()}
  else if(_sairAberto&&(e.key.toLowerCase()==='p'||e.code==='Space'))e.stopPropagation();
 },true);
-const _ficarBtn=$('desejaSairFicar'),_sairBtn=$('desejaSairSair');
-if(_ficarBtn)_ficarBtn.onclick=_sairFicar;
-if(_sairBtn)_sairBtn.onclick=_sairConfirmar;
+_ligarToque($('desejaSairFicar'),_sairFicar);
+_ligarToque($('desejaSairSair'),_sairConfirmar);
 ['startBtn','restartBtn','shopPlayBtn','openRoomBtn','createRoomBtn','joinRoomBtn'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>_sairArmar())});
 _sairArmar();
 /*WV_DESEJA_SAIR_END*/
