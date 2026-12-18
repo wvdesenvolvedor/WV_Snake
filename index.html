@@ -236,6 +236,7 @@
 #onlinePanel input{width:100%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:13px;font-size:16px;font-weight:800;text-align:center;outline:none}
 #onlineStatus{font-weight:900;color:#7ef0b2;min-height:22px}
 body.online-on #pauseBtn{display:none!important}
+body.online-on #partnerToggleBtn{display:none!important}
 #onlineHud{position:fixed;left:8px;top:max(64px,calc(env(safe-area-inset-top) + 56px));z-index:8;display:none;font-weight:900;font-size:12px;color:#bff3ff;text-shadow:0 2px 8px rgba(0,0,0,.9)}
 #onlineHud.on{display:block}
 /*WV_ONLINE_CSS_END*/
@@ -292,7 +293,7 @@ body.online-on #pauseBtn{display:none!important}
     </div>
     <div class="choiceLabel">OPÇÕES DO JOGO</div>
     <div class="choiceGrid opts" id="optsGrid">
-      <button type="button" class="choiceBtn" id="partnerToggleBtn">🤝 PARCEIRO<small>joga do seu lado • duelo na final</small><span class="optState" id="partnerState">ON</span></button>
+      <button type="button" class="choiceBtn" id="partnerToggleBtn">🤝 PARCEIRO<small>só no offline • joga do seu lado</small><span class="optState" id="partnerState">ON</span></button>
       <button type="button" class="choiceBtn" id="crittersToggleBtn">🐸 BICHINHOS<small>barata, grilo, sapo e cogumelo</small><span class="optState" id="crittersState">ON</span></button>
     </div>
     <div class="row" style="margin-top:14px"><button class="primary" id="startBtn">COMEÇAR JOGO</button><button class="secondary onlineBtn" id="onlineBtn">🌐 JOGAR ONLINE</button><button class="secondary" id="helpBtn">COMO JOGAR?</button><button class="secondary" id="openShopBtn">LOJA DE COBRAS</button><button class="secondary" id="soundBtn">SOM: DESLIGADO</button><button class="secondary" id="resetRecordBtn">ZERAR RECORDE</button></div>
@@ -317,7 +318,7 @@ body.online-on #pauseBtn{display:none!important}
       <div>⚪ <b>Bola branca grande:</b> aparece uma vez por jogo e dobra o tamanho de quem comer.</div>
       <div>🟢 <b>Portal AVANÇO:</b> passou, cresce e ganha turbo. 🔴 <b>Portal CASTIGO:</b> encolhe e fica lento por uns segundos.</div>
       <div>⚡ <b>Botão TURBO bônus:</b> aparece no canto da tela; tocou, acelera forte por 3 segundos e ele some até voltar.</div>
-      <div>🤝 <b>Parceiro (opcional):</b> joga do seu lado nas fases; se os dois chegarem na final, vocês se enfrentam.</div>
+      <div>🤝 <b>Parceiro (opcional, só no offline):</b> joga do seu lado nas fases; se os dois chegarem na final, vocês se enfrentam.</div>
       <div>🐸 <b>Bichinhos (opcional):</b> 🪳 barata, 🦗 grilo, 🐸 sapo e 🍄 cogumelo aparecem de vez em quando — coma para crescer.</div>
       <div>🏘️ <b>Bairros:</b> mercado 🛒 cresce, posto ⛽ turbo, hospital 🏥 escudo, Salão da Ju 💅 raro, ônibus 🚌 velocidade, praça 🌳 pontos. Toque na cobrinha rosa do Salão da Ju pra ver endereço e WhatsApp.</div>
       <div>⚽ <b>Brasileirão 2027:</b> bola ⚽ cresce, troféu 🏆 raro, luva 🧤 escudo, gol 🥅 turbo, chuteira 👟 velocidade, cartão 🟨 deixa rival lento.</div>
@@ -396,6 +397,9 @@ let crittersEnabled=localStorage.getItem('wv_snake_critters')!=='0';
 let portals=[],portalTimer=6,critters=[],critterTimer=4,floatTexts=[];
 let turboBonus={visible:false,timer:5,visibleT:0};
 let partnerSnake=null,partnerDuel=false,partnerDuelAnnounced=false;
+/* Parceiro so no offline: no online a preferencia salva e ignorada (e volta valendo ao sair). */
+function partnerActive(){return partnerEnabled&&!(typeof online!=='undefined'&&online.active)}
+function stripPartnerOnline(){partnerSnake=null;partnerDuel=false;partnerDuelAnnounced=false;snakes=snakes.filter(x=>!x.isPartner)}
 let best=Number(localStorage.getItem('wv_snake_best')||0);
 let lastRecord=Number(localStorage.getItem('wv_snake_last_record')||0);
 let prevBest=Number(localStorage.getItem('wv_snake_prev_best')||0);
@@ -866,7 +870,7 @@ function isSafePhase(){return matchTime<stageSafeSeconds()}
 /*WV_PORTAIS_TURBO_PARCEIRO_BICHINHOS*/
 function isFinalStage(){return !isInfinite()&&stageIndex>=stages().length-1}
 function isAllyPair(a,b){
-  if(!partnerEnabled||!a||!b||a===b)return false;
+  if(!partnerActive()||!a||!b||a===b)return false;
   const pair=(a.isPlayer&&b.isPartner)||(b.isPlayer&&a.isPartner);
   if(!pair)return false;
   if(isInfinite())return !partnerDuel;
@@ -1242,6 +1246,7 @@ function onlineTick(dt){
 }
 function onlineAfterReset(){
  if(!online.active)return;
+ stripPartnerOnline();if(partnerToggleBtn)partnerToggleBtn.style.display='none';
  online.started=true;
  for(const peer of online.peers.values())onlineSpawnRemote(peer);
  onlinePresence(true);onlinePublishState(true);onlineHud();
@@ -1249,7 +1254,7 @@ function onlineAfterReset(){
 }
 function onlineStart(kind,room){
  onlineLeave(true);
- online.active=true;online.kind=kind;online.room=room;online.started=false;
+ online.active=true;online.kind=kind;online.room=room;online.started=false;stripPartnerOnline();if(partnerToggleBtn)partnerToggleBtn.style.display='none';
  online.id='wv'+Math.random().toString(36).slice(2,10);
  online.name=wvFiltrarNome(($('onlineName')||{}).value||localStorage.getItem('wv_snake_online_name')||'Jogador');
  try{localStorage.setItem('wv_snake_online_name',online.name)}catch(e){}
@@ -1266,7 +1271,7 @@ function onlineLeave(silent){
  online.active=false;online.kind='';online.room='';online.ws=null;online.started=false;
  for(const peer of online.peers.values())if(peer.snake){const ix=snakes.indexOf(peer.snake);if(ix>=0)snakes.splice(ix,1)}
  online.peers.clear();
- document.body.classList.remove('online-on');if(pauseBtn)pauseBtn.style.display='';
+ document.body.classList.remove('online-on');if(pauseBtn)pauseBtn.style.display='';if(partnerToggleBtn)partnerToggleBtn.style.display='';
  onlineHud();
  if(!silent)onlineStatus('');
 }
@@ -1283,8 +1288,8 @@ setInterval(()=>{
  const openBtn=$('openRoomBtn'),note=$('openRoomNote');
  if(ownerCfg.salaAberta===false){if(openBtn)openBtn.disabled=true;if(note)note.textContent='Sala aberta universal desligada pelo dono no painel.'}
  else if(note)note.textContent='Uma sala só pra todo mundo: tocou, entrou junto — qualquer tema, sem código. Morreu, volta pra arena.';
- const ob=$('onlineBtn');if(ob)ob.onclick=()=>{$('onlinePanel').classList.remove('hide')};
- const oc=$('onlineCloseBtn');if(oc)oc.onclick=()=>{$('onlinePanel').classList.add('hide')};
+ const ob=$('onlineBtn');if(ob)ob.onclick=()=>{if(partnerToggleBtn)partnerToggleBtn.style.display='none';$('onlinePanel').classList.remove('hide')};
+ const oc=$('onlineCloseBtn');if(oc)oc.onclick=()=>{$('onlinePanel').classList.add('hide');if(partnerToggleBtn)partnerToggleBtn.style.display=''};
  if(openBtn)openBtn.onclick=()=>{if(ownerCfg.salaAberta!==false)onlineStart('aberta','aberta')};
  let myCode='';
  const linkSala=()=>location.origin+location.pathname+'?sala='+myCode;
@@ -1306,7 +1311,7 @@ setInterval(()=>{
  const cl=$('copyLinkBtn');if(cl)cl.onclick=()=>{try{navigator.clipboard.writeText(linkSala());onlineStatus('Link copiado! 🔗')}catch(e){onlineStatus(linkSala())}};
  try{
   const q=new URLSearchParams(location.search).get('sala');
-  if(q&&/^[A-Za-z]{2}-\d{4}$/.test(q)){$('onlinePanel').classList.remove('hide');const jc=$('joinCode');if(jc)jc.value=q.toUpperCase();onlineStatus('Sala '+q.toUpperCase()+' — toca em ENTRAR NA SALA 🌐')}
+  if(q&&/^[A-Za-z]{2}-\d{4}$/.test(q)){if(partnerToggleBtn)partnerToggleBtn.style.display='none';$('onlinePanel').classList.remove('hide');const jc=$('joinCode');if(jc)jc.value=q.toUpperCase();onlineStatus('Sala '+q.toUpperCase()+' — toca em ENTRAR NA SALA 🌐')}
  }catch(e){}
 })();
 /*WV_ONLINE_END*/
@@ -1319,7 +1324,7 @@ function wvContarPartida(){try{
  ['total','tema-'+tema,'dia-'+dia].forEach(k=>{try{fetch('https://abacus.jasoncameron.dev/hit/'+WV_CONTADOR_NS+'/'+k,{keepalive:true}).catch(()=>{})}catch(e){}});
 }catch(e){}}
 function reset(){wvContarPartida();autoPaused=false;resumeCountdownEnd=0;localStorage.setItem('wv_snake_mode',gameMode);localStorage.setItem('wv_snake_difficulty',difficulty);snakes=[];eliminatedArchive=[];foods=[];particles=[];screenFx=[];specialItems=[];if(deathFeed)deathFeed.innerHTML='';score=0;paused=false;boosting=false;champion=false;spectating=false;playerDeathReason='';matchWinner=null;stageIndex=0;whiteBallSpawned=false;whiteBallConsumed=false;specialSpawnTimer=rand(5,10);resetStageClock();const chosen=getPlayerCountry();player=makeSnake(chosen.name,true,chosen.id);player.tournamentScore=0;snakes.push(player);partnerSnake=null;const aiPool=getAiCountryPool();const PATTERNS=shuffleArr(['listras','degrade','pontinhos','blocos','original']);const PATTERN_OFF=(Math.random()*PATTERNS.length)|0;let aiLeft=online.active?Math.max(0,(online.kind==='aberta'?11:19)-online.peers.size):ownerCfg.aiCount;
-if(partnerEnabled&&aiLeft>0){
+if(partnerActive()&&aiLeft>0){
   const pref=themePartnerPref(chosen.id);
   const pc=aiPool.find(c=>c.id===pref)||aiPool[0];
   partnerSnake=makeSnake(pc.name,false,pc.id);partnerSnake.isPartner=true;partnerSnake.tournamentScore=0;
@@ -1344,7 +1349,7 @@ function stageRanking(){return liveSnakes().sort((a,b)=>powerScore(b)-powerScore
 function makeStageSnake(base){
   const ns=makeSnake(base.name,!!base.isPlayer,base.isPlayer?selectedSkin:base.skinId);
   ns.tournamentScore=(base.tournamentScore||0)+powerScore(base);
-  ns.stageFrom=stageIndex;ns.isPartner=!!base.isPartner;
+  ns.stageFrom=stageIndex;ns.isPartner=!!base.isPartner&&partnerActive();
   return ns;
 }
 function advanceStage(reason){
@@ -1375,7 +1380,7 @@ function advanceStage(reason){
   const focus=(player&&player.alive)?player:(snakes[0]||getCurrentWinner());
   if(player&&player.alive)score=player.score;
   if(focus){camera.x=focus.x;camera.y=focus.y}
-  if(isFinalStage()&&partnerEnabled&&player&&player.alive&&partnerSnake&&partnerSnake.alive)showToast('🏆 FINAL: parceria acabou — você contra seu parceiro!');
+  if(isFinalStage()&&partnerActive()&&player&&player.alive&&partnerSnake&&partnerSnake.alive)showToast('🏆 FINAL: parceria acabou — você contra seu parceiro!');
   else showToast(`🏁 ${next.name}: ${snakes.length} classificados`);
 }
 function resolveTimeWinner(){
@@ -1537,7 +1542,7 @@ function updateArena(dt){const before=matchTime;syncMatchClock();
 function update(dt){onlineTick(dt);if(!playing||paused)return;updateArena(dt);updateThemeItems(dt);if(!playing)return;for(const s of snakes)updateSnake(s,dt);for(const s of snakes){if(s.alive){if(outsideArena(s)){killSnake(s,{name:'parede da arena'});continue}eatFood(s);checkSpecialItems(s);checkPortals(s);const hit=checkCollision(s);if(hit)killSnake(s,hit)}}const live=snakes.filter(s=>s.alive);const stage=currentStage();
  if(isInfinite()){
    if(player&&!player.alive&&!(online.active&&online.kind==='aberta')){matchWinner=getCurrentWinner();finishMatch(playerDeathReason||'Você foi eliminado no Modo Infinito.',false);return}
-   if(partnerEnabled&&!partnerDuel&&live.length===2&&player&&player.alive&&partnerSnake&&partnerSnake.alive&&live.includes(player)&&live.includes(partnerSnake)){
+   if(partnerActive()&&!partnerDuel&&live.length===2&&player&&player.alive&&partnerSnake&&partnerSnake.alive&&live.includes(player)&&live.includes(partnerSnake)){
      partnerDuel=true;
      if(!partnerDuelAnnounced){partnerDuelAnnounced=true;showToast('🏆 Sobraram só vocês dois: parceria acabou, duelo final!')}
    }
@@ -1882,7 +1887,7 @@ function updateOwnerTexts(){
  if(hr)hr.innerHTML='<b>⚡ Modo Rápido ('+fmtDur(ownerTotalSeconds('rapido'))+'):</b> jogo normal '+fmtDur(ownerCfg.rapidoSeconds[0])+' ('+(ownerCfg.aiCount+1)+' países, 8 passam) • quartas '+fmtDur(ownerCfg.rapidoSeconds[1])+' (4 passam) • semifinal '+fmtDur(ownerCfg.rapidoSeconds[2])+' (2 passam) • final '+fmtDur(ownerCfg.rapidoSeconds[3])+'.';
  if(ht)ht.innerHTML='<b>🏆 Modo Torneio ('+fmtDur(ownerTotalSeconds('torneio'))+'):</b> jogo normal '+fmtDur(ownerCfg.torneioSeconds[0])+' ('+(ownerCfg.aiCount+1)+' países, 8 passam) • quartas '+fmtDur(ownerCfg.torneioSeconds[1])+' (4 passam) • semifinal '+fmtDur(ownerCfg.torneioSeconds[2])+' (2 passam) • final '+fmtDur(ownerCfg.torneioSeconds[3])+'.';
  const note=$('menuNote');
- if(note)note.textContent='PC: mouse/setas/WASD para virar, espaço para turbo. Celular: toque ou deslize o dedo na tela para virar com alta sensibilidade. Morreu, está eliminado: não volta mais nesta partida. São '+(ownerCfg.aiCount+1)+' países: jogo normal, quartas, semifinal e final. No Rápido são '+fmtDur(ownerTotalSeconds('rapido'))+' no total; no Torneio, '+fmtDur(ownerTotalSeconds('torneio'))+'; no Infinito não tem tempo nem arena fechando. Portais, botão TURBO bônus, parceiro e bichinhos nas opções. Se trocar de aplicativo, o jogo pausa sozinho e volta com contagem 3-2-1.';
+ if(note)note.textContent='PC: mouse/setas/WASD para virar, espaço para turbo. Celular: toque ou deslize o dedo na tela para virar com alta sensibilidade. Morreu, está eliminado: não volta mais nesta partida. São '+(ownerCfg.aiCount+1)+' países: jogo normal, quartas, semifinal e final. No Rápido são '+fmtDur(ownerTotalSeconds('rapido'))+' no total; no Torneio, '+fmtDur(ownerTotalSeconds('torneio'))+'; no Infinito não tem tempo nem arena fechando. Portais, botão TURBO bônus e bichinhos nas opções; parceiro é só no offline. Se trocar de aplicativo, o jogo pausa sozinho e volta com contagem 3-2-1.';
 }
 updateOwnerTexts();
 renderShop();updateSoundButton();
