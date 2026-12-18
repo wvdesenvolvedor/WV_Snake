@@ -991,7 +991,14 @@ function resetFeatureState(){
   syncTurboButton();
 }
 /*WV_PORTAIS_TURBO_PARCEIRO_BICHINHOS_END*/
-function reset(){autoPaused=false;resumeCountdownEnd=0;localStorage.setItem('wv_snake_mode',gameMode);localStorage.setItem('wv_snake_difficulty',difficulty);snakes=[];eliminatedArchive=[];foods=[];particles=[];screenFx=[];specialItems=[];if(deathFeed)deathFeed.innerHTML='';score=0;paused=false;boosting=false;champion=false;spectating=false;playerDeathReason='';matchWinner=null;stageIndex=0;whiteBallSpawned=false;whiteBallConsumed=false;specialSpawnTimer=rand(5,10);resetStageClock();const chosen=getPlayerCountry();player=makeSnake(chosen.name,true,chosen.id);player.tournamentScore=0;snakes.push(player);partnerSnake=null;const aiPool=getAiCountryPool();let aiLeft=ownerCfg.aiCount;
+/*WV_CONTADOR_ESCONDIDO: sinal de partida iniciada; contagem so no painel do dono, nada na tela do jogador*/
+const WV_CONTADOR_NS='wv-snake-7f3a9c2e';
+function wvContarPartida(){try{
+ const dia=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const tema=['copa','bairros','brasileirao'].includes(gameTheme)?gameTheme:'copa';
+ ['total','tema-'+tema,'dia-'+dia].forEach(k=>{try{fetch('https://abacus.jasoncameron.dev/hit/'+WV_CONTADOR_NS+'/'+k,{keepalive:true}).catch(()=>{})}catch(e){}});
+}catch(e){}}
+function reset(){wvContarPartida();autoPaused=false;resumeCountdownEnd=0;localStorage.setItem('wv_snake_mode',gameMode);localStorage.setItem('wv_snake_difficulty',difficulty);snakes=[];eliminatedArchive=[];foods=[];particles=[];screenFx=[];specialItems=[];if(deathFeed)deathFeed.innerHTML='';score=0;paused=false;boosting=false;champion=false;spectating=false;playerDeathReason='';matchWinner=null;stageIndex=0;whiteBallSpawned=false;whiteBallConsumed=false;specialSpawnTimer=rand(5,10);resetStageClock();const chosen=getPlayerCountry();player=makeSnake(chosen.name,true,chosen.id);player.tournamentScore=0;snakes.push(player);partnerSnake=null;const aiPool=getAiCountryPool();let aiLeft=ownerCfg.aiCount;
 if(partnerEnabled&&aiLeft>0){
   const pref=themePartnerPref(chosen.id);
   const pc=aiPool.find(c=>c.id===pref)||aiPool[0];
