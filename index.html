@@ -541,9 +541,9 @@ body.online-on #partnerToggleBtn{display:none!important}
 <button type="button" class="bigMenuBtn online" id="openRoomBtn">♾️ SALA ABERTA UNIVERSAL<small>uma sala só pra todo mundo • mistura Copa, Bairros, Brasileirão, Neon e Frutas • sem código, sem limite</small></button>
 <p class="note" id="openRoomNote"></p>
 <div class="codeCard"><h2>🔐 Sala com código</h2><p>cria a sala e manda o código pro amigo • até 20</p>
-<div class="codeRow"><input id="roomCodeTxt" readonly value="JU-••••"><button type="button" id="createRoomBtn">CRIAR</button></div>
+<div class="codeRow"><input id="roomCodeTxt" readonly value="WV-••••"><button type="button" id="createRoomBtn">CRIAR</button></div>
 <div id="roomCodeBox" class="hide"><div class="row" style="margin:0 0 10px"><button class="secondary" id="shareWhatsBtn">💬 WHATSAPP</button><button class="secondary" id="shareInstaBtn">📸 INSTAGRAM</button><button class="secondary" id="copyLinkBtn">🔗 COPIAR LINK</button></div></div>
-<div class="codeRow" style="margin-bottom:0"><input id="joinCode" maxlength="9" placeholder="JU-____"><button type="button" id="joinRoomBtn">ENTRAR</button></div></div>
+<div class="codeRow" style="margin-bottom:0"><input id="joinCode" maxlength="9" placeholder="WV-____"><button type="button" id="joinRoomBtn">ENTRAR</button></div></div>
 <div class="rulesCard"><h2>📜 Regras do online</h2><ul>
 <li>🚫 Sem palavrão no nome</li>
 <li>🚫 Sem foto — só emoji na cabeça (ou 👀 padrão)</li>
@@ -1678,17 +1678,19 @@ function onlineLeave(silent){
  const oc=$('onlineCloseBtn');if(oc)oc.onclick=()=>{$('onlinePanel').classList.add('hide');if(partnerToggleBtn)partnerToggleBtn.style.display='';menu.classList.remove('hide');wvMostrarHome()};
  if(openBtn)openBtn.onclick=()=>{if(ownerCfg.salaAberta!==false)onlineStart('aberta','aberta')};
  let myCode='';
+ const normCode=v=>{const m=String(v||'').trim().toUpperCase().match(/^(?:WV|JU)-?(\d{4})$/);return m?'WV-'+m[1]:''};
  const linkSala=()=>location.origin+location.pathname+'?sala='+myCode;
  const cb=$('createRoomBtn');
  if(cb)cb.onclick=()=>{
-  myCode='JU-'+Math.floor(1000+Math.random()*9000);
+  myCode='WV-'+Math.floor(1000+Math.random()*9000);
   $('roomCodeTxt').value=myCode;$('roomCodeBox').classList.remove('hide');
   onlineStart('sala',myCode.toLowerCase());
  };
  const jb=$('joinRoomBtn');
  if(jb)jb.onclick=()=>{
-  const code=String(($('joinCode')||{}).value||'').trim().toUpperCase();
-  if(!/^[A-Z]{2}-\d{4}$/.test(code)){onlineStatus('Código inválido — exemplo JU-4821');return}
+  const code=normCode(($('joinCode')||{}).value);
+  if(!code){onlineStatus('Código inválido — exemplo WV-4821');return}
+  const jc=$('joinCode');if(jc)jc.value=code;
   onlineStart('sala',code.toLowerCase());
  };
  const msg=()=>'🐍 Bora jogar WV Snake comigo! Entra na minha sala '+myCode+': '+linkSala();
@@ -1696,8 +1698,8 @@ function onlineLeave(silent){
  const si=$('shareInstaBtn');if(si)si.onclick=()=>{try{navigator.clipboard.writeText(msg())}catch(e){}window.open('https://www.instagram.com/direct/inbox/','_blank');onlineStatus('Link copiado — cola no direct do amigo 📸')};
  const cl=$('copyLinkBtn');if(cl)cl.onclick=()=>{try{navigator.clipboard.writeText(linkSala());onlineStatus('Link copiado! 🔗')}catch(e){onlineStatus(linkSala())}};
  try{
-  const q=new URLSearchParams(location.search).get('sala');
-  if(q&&/^[A-Za-z]{2}-\d{4}$/.test(q)){if(partnerToggleBtn)partnerToggleBtn.style.display='none';wvSyncOnlineProfile();$('onlinePanel').classList.remove('hide');const jc=$('joinCode');if(jc)jc.value=q.toUpperCase();onlineStatus('Sala '+q.toUpperCase()+' — toca em ENTRAR NA SALA 🌐')}
+  const q=normCode(new URLSearchParams(location.search).get('sala'));
+  if(q){if(partnerToggleBtn)partnerToggleBtn.style.display='none';wvSyncOnlineProfile();$('onlinePanel').classList.remove('hide');const jc=$('joinCode');if(jc)jc.value=q;onlineStatus('Sala '+q+' — toca em ENTRAR NA SALA 🌐')}
  }catch(e){}
 })();
 /*WV_ONLINE_END*/
