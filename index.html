@@ -1963,7 +1963,7 @@ function drawSnake(s){if(!s.alive||s.body.length<2)return;ctx.save();ctx.lineCap
 function drawParticles(){for(const p of particles){const q=worldToScreen(p.x,p.y);ctx.save();ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(q.x,q.y,p.r*camera.zoom,0,TAU);ctx.fill();ctx.restore()}}
 function updateAndDrawScreenFx(){const now=performance.now(),dt=Math.min(.035,(now-lastFxTime)/1000||.016);lastFxTime=now;if(now<celebrationUntil&&Math.random()<.08)addConfettiWave(10);if(now<celebrationUntil&&Math.random()<.025)addFirework();for(let i=screenFx.length-1;i>=0;i--){const p=screenFx[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.type==='confetti'?110:80)*dt;p.vx*=p.type==='spark'?.985:.998;p.vy*=p.type==='spark'?.985:1;p.rot=(p.rot||0)+(p.vr||0)*dt;if(p.life<=0||p.y>H+80){screenFx.splice(i,1);continue}ctx.save();ctx.globalAlpha=clamp(p.life/(p.max||1),0,1);ctx.fillStyle=p.color;if(p.type==='confetti'){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}else{ctx.shadowColor=p.color;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.restore()}}
 function drawVignette(){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-function render(){ctx.clearRect(0,0,W,H);drawGrid();drawArenaWall();drawFood();drawPortals();drawSpecialItems();drawCritters();drawThemeItems();for(const s of [...snakes].sort((a,b)=>a.wanted-b.wanted))drawSnake(s);drawParticles();drawFloatTexts();drawVignette();drawMatchInfo();drawMinimap();updateAndDrawScreenFx();if(paused&&playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';if(resumeCountdownEnd>performance.now()){const n=Math.max(1,Math.ceil((resumeCountdownEnd-performance.now())/1000));ctx.font='900 84px Arial';ctx.fillText(String(n),W/2,H/2);ctx.font='800 20px Arial';ctx.fillText('Prepare-se…',W/2,H/2+64)}else{ctx.font='900 38px Arial';ctx.fillText('PAUSADO',W/2,H/2)}}}
+function render(){ctx.clearRect(0,0,W,H);drawGrid();drawArenaWall();drawFood();drawPortals();drawSpecialItems();drawCritters();drawThemeItems();for(const s of [...snakes].sort((a,b)=>a.wanted-b.wanted))drawSnake(s);drawParticles();drawFloatTexts();drawJuCards();drawVignette();drawMatchInfo();drawMinimap();updateAndDrawScreenFx();if(paused&&playing){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';if(resumeCountdownEnd>performance.now()){const n=Math.max(1,Math.ceil((resumeCountdownEnd-performance.now())/1000));ctx.font='900 84px Arial';ctx.fillText(String(n),W/2,H/2);ctx.font='800 20px Arial';ctx.fillText('Prepare-se…',W/2,H/2+64)}else{ctx.font='900 38px Arial';ctx.fillText('PAUSADO',W/2,H/2)}}}
 function updateSpectatorExitButton(){if(!spectatorExitBtn)return;const show=playing&&spectating&&player&&!player.alive;show?spectatorExitBtn.classList.remove('hide'):spectatorExitBtn.classList.add('hide')}
 function updateLeaderVisibility(){if(!leaderEl)return;const mobile=window.matchMedia&&window.matchMedia('(max-width: 760px)').matches;if(!mobile){leaderEl.classList.remove('mobile-show');return}if(!playing||paused){leaderEl.classList.remove('mobile-show');return}syncMatchClock();const sec=Math.floor(matchTime);const show=(sec<RANK_MOBILE_DURATION)||(sec%RANK_MOBILE_INTERVAL<RANK_MOBILE_DURATION)||spectating;leaderEl.classList.toggle('mobile-show',show)}
 function refreshHud(){
@@ -1984,14 +1984,14 @@ function setTargetFromPoint(clientX,clientY){if(!player||!player.alive)return;pl
 addEventListener('mousemove',e=>{if(playing)setTargetFromPoint(e.clientX,e.clientY)},{passive:true});
 let touchAim={active:false,startX:0,startY:0,lastX:0,lastY:0};
 addEventListener('touchstart',e=>{
-  if(!playing||e.target.closest('.btn,#turboBonusBtn,#desejaSair,#morteBox,#fotoProibidaAviso,#juCard,.center,button,a,input,select,textarea'))return;
+  if(!playing||e.target.closest('.btn,#turboBonusBtn,#desejaSair,#morteBox,#fotoProibidaAviso,#juCard,.center,button,a,input,select,textarea')||juCardNaTela(e.touches[0].clientX,e.touches[0].clientY))return;
   const t=e.touches[0];
   touchAim={active:true,startX:t.clientX,startY:t.clientY,lastX:t.clientX,lastY:t.clientY};
   setTargetFromPoint(t.clientX,t.clientY);
   e.preventDefault();
 },{passive:false});
 addEventListener('touchmove',e=>{
-  if(!playing||e.target.closest('.btn,#turboBonusBtn,#desejaSair,#morteBox,#fotoProibidaAviso,#juCard,.center,button,a,input,select,textarea'))return;
+  if(!playing||e.target.closest('.btn,#turboBonusBtn,#desejaSair,#morteBox,#fotoProibidaAviso,#juCard,.center,button,a,input,select,textarea')||juCardNaTela(e.touches[0].clientX,e.touches[0].clientY))return;
   const t=e.touches[0];
   const dx=t.clientX-touchAim.startX,dy=t.clientY-touchAim.startY;
   const mdx=t.clientX-touchAim.lastX,mdy=t.clientY-touchAim.lastY;
@@ -2023,6 +2023,7 @@ addEventListener('click',e=>{
  if(!playing||(gameTheme!=='bairros'&&!_online))return;
  const card=$('juCard');if(card&&card.classList.contains('open'))return;
  if(e.target.closest&&e.target.closest('.btn,#turboBonusBtn,.hud,#juCard,#desejaSair,#morteBox,button,a'))return;
+ if(_online&&juCardNaTela(e.clientX,e.clientY)){openJuCard();return}
  const jus=snakes.filter(x=>x.alive&&(x.skinId==='salaoju'||x.baseSkinId==='salaoju'));
  for(const ju of jus){
   for(let i=0;i<ju.body.length;i+=2){
@@ -2144,6 +2145,93 @@ function updateOwnerTexts(){
 }
 updateOwnerTexts();
 renderShop();updateSoundButton();
+/*WV_CARDS_JU_ONLINE — cardzinhos do Salao da Ju espalhados no online (aprovado
+   pelo Wellington na previa): aparecem com brilho perto de onde ha mais cobras,
+   ficam 8-12s, somem desvanecendo e renascem em outro lugar. Quanto mais
+   gente online, mais cards (teto 5). Tocar abre o cartao completo/WhatsApp
+   sem pausar e sem virar a direcao da cobra. So online; portal nao tem. */
+let juCards=[],_juCardProximo=0;
+function juCardAlvo(){
+ const jogadores=(typeof online!=='undefined'&&online.active)?(online.peers.size+1):1;
+ return Math.min(5,2+Math.floor((jogadores-1)/3));
+}
+function juCardRetangulo(c){
+ const w=Math.min(240,W*.62),h=w*.38,pt=worldToScreen(c.x,c.y);
+ return{x:pt.x-w/2,y:pt.y-h/2,w,h};
+}
+function juCardTampaHud(r){
+ const zonas=[{x:0,y:0,w:300,h:96},{x:W-130,y:0,w:130,h:80},{x:0,y:H-150,w:150,h:150}];
+ return zonas.some(z=>r.x<z.x+z.w&&r.x+r.w>z.x&&r.y<z.y+z.h&&r.y+r.h>z.y);
+}
+function juCardNascer(agora){
+ const vivas=snakes.filter(x=>x.alive);
+ if(!vivas.length)return false;
+ // concentracao: cobra com mais vizinhas num raio de 700 vira ancora
+ let ancora=vivas[0],melhor=-1;
+ for(const a of vivas){
+  let n=0;for(const b of vivas)if(Math.hypot(a.x-b.x,a.y-b.y)<700)n++;
+  if(n>melhor){melhor=n;ancora=a}
+ }
+ for(let tent=0;tent<30;tent++){
+  const ang=Math.random()*TAU,dist=140+Math.random()*320;
+  let x=ancora.x+Math.cos(ang)*dist,y=ancora.y+Math.sin(ang)*dist;
+  if(Math.hypot(x,y)>arenaRadius-160)continue;
+  const c={x,y,nasceu:agora,vida:8000+Math.random()*4000};
+  let r=juCardRetangulo(c);
+  // prende o card dentro da tela, longe do HUD (topo) e do minimapa (canto)
+  const nx=Math.max(8,Math.min(r.x,W-r.w-8)),ny=Math.max(100,Math.min(r.y,H-r.h-8));
+  c.x+=(nx-r.x)/camera.zoom;c.y+=(ny-r.y)/camera.zoom;r=juCardRetangulo(c);
+  if(juCardTampaHud(r)){c.x+=(160-r.x)/camera.zoom;r=juCardRetangulo(c);if(juCardTampaHud(r))continue}
+  if(juCards.some(o=>{const q=juCardRetangulo(o);return r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y}))continue;
+  juCards.push(c);return true;
+ }
+ return false;
+}
+function drawJuCards(){
+ if(!playing||typeof online==='undefined'||!online.active){if(juCards.length)juCards=[];return}
+ const agora=performance.now();
+ juCards=juCards.filter(c=>agora-c.nasceu<c.vida);
+ const jogadores=online.peers.size+1;
+ if(juCards.length<juCardAlvo()&&agora>=_juCardProximo){
+  if(juCardNascer(agora))_juCardProximo=agora+Math.max(1200,3500-jogadores*180);
+  else _juCardProximo=agora+900;
+ }
+ for(const c of juCards){
+  const idade=agora-c.nasceu,resta=c.vida-idade;
+  const alfa=Math.min(1,idade/600,resta/1500);
+  if(alfa<=0)continue;
+  const r=juCardRetangulo(c);
+  ctx.save();ctx.globalAlpha=alfa;
+  ctx.shadowColor='rgba(236,72,153,'+(0.55+0.3*Math.sin(agora/280))+')';ctx.shadowBlur=26;
+  ctx.fillStyle='#fff1f6';ctx.strokeStyle='#ec4899';ctx.lineWidth=3.5;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,20);else ctx.rect(r.x,r.y,r.w,r.h);
+  ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  const lr=r.h*.34,lx=r.x+14+lr,ly=r.y+r.h/2;
+  const face=FACE_SKINS['salaoju'];
+  ctx.save();ctx.beginPath();ctx.arc(lx,ly,lr,0,TAU);ctx.clip();
+  if(face&&face.img&&face.img.complete&&face.img.naturalWidth)ctx.drawImage(face.img,lx-lr,ly-lr,lr*2,lr*2);
+  else{ctx.fillStyle='#ec4899';ctx.fillRect(lx-lr,ly-lr,lr*2,lr*2);ctx.fillStyle='#fff';ctx.font='900 '+Math.round(lr)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💅',lx,ly)}
+  ctx.restore();
+  ctx.beginPath();ctx.arc(lx,ly,lr,0,TAU);ctx.strokeStyle='#ec4899';ctx.lineWidth=3;ctx.stroke();
+  const tx=lx+lr+14;
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#be185d';ctx.font='900 '+Math.round(r.h*.27)+'px Arial';
+  ctx.fillText('Salão da Ju',tx,r.y+r.h*.36);
+  ctx.fillStyle='#555';ctx.font='700 '+Math.round(r.h*.17)+'px Arial';
+  ctx.fillText('Galeria 14 Bis',tx,r.y+r.h*.58);
+  const pw=r.w*.34,ph=r.h*.24,px=tx,py=r.y+r.h*.66;
+  ctx.fillStyle='#22c55e';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,ph/2);else ctx.rect(px,py,pw,ph);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 '+Math.round(ph*.62)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('WhatsApp',px+pw/2,py+ph/2+1);
+  ctx.restore();
+ }
+}
+function juCardNaTela(cx,cy){
+ if(!playing||typeof online==='undefined'||!online.active)return false;
+ const agora=performance.now();
+ return juCards.some(c=>agora-c.nasceu<c.vida-300&&(()=>{const r=juCardRetangulo(c);return cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h})());
+}
+/*WV_CARDS_JU_ONLINE_END*/
 /*WV_MORTE — morreu: tela simples JOGAR DE NOVO | MENU, sem renascer sozinho.
    Arena continua pros outros (online) enquanto decide. Toque ligado direto
    no botao (touchend+click com trava anti-duplo), porque o toque global do
