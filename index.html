@@ -553,7 +553,6 @@ body.online-on #partnerToggleBtn{display:none!important}
 <p id="empMeta" style="font-weight:800;color:#475569;margin:2px 0"></p><p id="empOferta" style="font-weight:900;font-size:19px;color:#16a34a;margin:8px 0"></p><p id="empDesc" style="color:#334155;line-height:1.45"></p><p id="empExtra"><b>📍 Galeria 14 Bis</b><br>Av. Santos Dumont, 72<br>Jardim Paulista • São José dos Campos</p>
 <a class="juWhats" id="empWhats" href="https://wa.me/5512988847404?text=Ol%C3%A1%20Ju!%20Vim%20pelo%20jogo%20da%20cobrinha%20e%20quero%20agendar%20%F0%9F%92%85" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
 <a class="juWhats" id="empInsta" href="#" target="_blank" rel="noopener" style="display:none;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);margin-top:8px">📸 Ver o Instagram</a>
-<a class="juWhats" id="empMaps" href="#" target="_blank" rel="noopener" style="display:none;background:#0ea5e9;margin-top:8px">📍 Como chegar</a>
 <a class="juWhats" id="empLink" href="#" target="_blank" rel="noopener" style="display:none;background:#2563eb;margin-top:8px">🌐 Abrir link</a>
 <button class="juClose" id="juClose" type="button">Voltar pro jogo</button></div></div>
 
@@ -966,7 +965,6 @@ function openEmpresaCard(emp){
  const of=$('empOferta');if(of){of.textContent=emp.oferta||'';of.style.display=emp.oferta?'':'none'}
  const ds=$('empDesc');if(ds){ds.textContent=emp.descricao||'';ds.style.display=emp.descricao?'':'none'}
  const ig=$('empInsta');if(ig){const h=String(emp.instagram||'').replace(/^@/,'').trim();if(h){ig.href=/^https?:\/\//.test(h)?h:'https://instagram.com/'+h;ig.style.display=''}else ig.style.display='none'}
- const mp=$('empMaps');if(mp){const q=[emp.nome,emp.extra,emp.bairro].filter(Boolean).join(', ');if(emp.extra||emp.bairro){mp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);mp.style.display=''}else mp.style.display='none'}
  if(img){let src=emp.foto||'';if(!src&&emp.id==='salaoju'){const f=FACE_SKINS['salaoju'];if(f&&f.img)src=f.img.src}img.src=src||'';img.style.display=src?'':'none';img.style.borderRadius='18px';img.style.maxWidth='320px';img.style.width='100%'}
  const wa=$('empWhats');if(wa){const num=String(emp.whatsapp||'').replace(/\D/g,'');if(num){wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Olá! Vim pelo jogo WV Snake 🐍');wa.style.display=''}else wa.style.display='none'}
  const lk=$('empLink');if(lk){if(emp.link&&/^https?:\/\//.test(emp.link)){lk.href=emp.link;lk.style.display=''}else lk.style.display='none'}
